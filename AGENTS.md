@@ -45,7 +45,7 @@ Each lab directory contains:
 - `README.md`: the guide, in Chinese. Sections, in order: 目标, 动手前先想, 背景, 步骤, 检查, 上板, 提示, 想一想.
 - `skeleton/`: code that builds but fails the check. Mark each gap with `TODO(lab)`.
 - `solution/`: the reference answer.
-- `work/`: the owner's own attempt, created by `start` and committed by them.
+- `work/`: the owner's own attempt, created by `start`. Git ignores it.
 - `check.sh`: takes a build directory and prints one `ok:` or `FAIL:` line per requirement.
 
 Rules for assistants:
