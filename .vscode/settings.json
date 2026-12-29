@@ -1,4 +1,5 @@
 {
+  "C_Cpp.default.includePath": ["${workspaceFolder}/labs/baremetal/lib"],
   "C_Cpp.default.compilerPath": "arm-none-eabi-gcc",
   "C_Cpp.default.compilerArgs": [
     "-mcpu=cortex-a7",

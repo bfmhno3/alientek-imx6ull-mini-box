@@ -37,7 +37,7 @@ just baremetal check 01-led     # 编译并在 QEMU 里检查你的实现
 
 | 目录 | 内容 |
 | --- | --- |
-| `labs/<阶段>/<编号>-<名字>/` | 实验：`README.md` 导读、`skeleton/` 骨架、`solution/` 参考答案、`work/` 你自己的实现（不提交）、`check.sh` 检查 |
+| `labs/<阶段>/<编号>-<名字>/` | 实验：`README.md` 导读、`skeleton/` 骨架、`solution/` 参考答案、`work/` 你自己的实现（不提交）、`check.sh` 检查；`labs/baremetal/lib/` 放后续裸机实验共用的参考实现 |
 | `bsp/` | 跨实验积累的板级成果：设备树、defconfig、补丁、Buildroot 外部树、Yocto layer（阶段 2 起出现） |
 | `board/` | 和真板子打交道：串口、USB 下载、写卡、JTAG |
 | `docs/` | 路线图、硬件资料、学习笔记 |

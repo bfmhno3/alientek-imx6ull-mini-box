@@ -48,6 +48,8 @@ Each lab directory contains:
 - `work/`: the owner's own attempt, created by `start`. Git ignores it.
 - `check.sh`: takes a build directory and prints one `ok:` or `FAIL:` line per requirement.
 
+`labs/baremetal/lib/` holds the reference code that later labs share. A lab's build takes a file from the lab directory first and from `lib/` otherwise. When a lab introduces a module, its reference answer lives in `lib/` and is not repeated in `solution/`. Treat `lib/` like `solution/`: show it only when the owner asks for the answer.
+
 Rules for assistants:
 
 - Never write or edit files in `work/`, and do not run its checks as a gate for your own changes.

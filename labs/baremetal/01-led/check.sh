@@ -5,16 +5,9 @@ set -euo pipefail
 build=$1
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
-status=0
 
-report() {
-    if [[ $1 == ok ]]; then
-        echo "ok:   $2"
-    else
-        echo "FAIL: $2"
-        status=1
-    fi
-}
+# shellcheck source=labs/baremetal/check-lib.sh
+source "$(dirname "$0")/../check-lib.sh"
 
 # IVT word 0 is the header tag, word 1 the entry point and word 3 the DCD.
 read -r tag entry _ dcd < <(od -A n -t x4 -N 16 "$build/led.imx")
