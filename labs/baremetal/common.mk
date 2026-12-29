@@ -20,7 +20,8 @@ vpath %.S . $(LIB)
 vpath %.ld . $(LIB)
 vpath %.cfg . $(LIB)
 
-CPUFLAGS := -mcpu=cortex-a7 -marm -mfloat-abi=soft
+# Unaligned accesses fault while the MMU is off.
+CPUFLAGS := -mcpu=cortex-a7 -marm -mfloat-abi=soft -mno-unaligned-access
 # Without -fno-tree-loop-distribute-patterns GCC may turn the loop inside
 # memcpy() into a call to memcpy().
 CFLAGS := $(CPUFLAGS) -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-common \

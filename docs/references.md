@@ -43,6 +43,12 @@ just refs
 | `tja1050-datasheet.pdf` | CAN 收发器 |
 | `sp3485-datasheet.pdf` | RS485 收发器 |
 
+## 核心板器件
+
+| 文件 | 内容 |
+| --- | --- |
+| `nt5cc256m16ep-datasheet.pdf` | DDR3L 颗粒 NT5CC256M16EP（256M×16），05-ddr 用；第三方镜像 |
+
 ## 原理图
 
 正点原子的原理图提交在 `docs/vendor/`，不由 `just refs` 下载。
