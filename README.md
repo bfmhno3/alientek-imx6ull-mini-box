@@ -1,0 +1,43 @@
+# alientek-imx6ull-mini-box
+
+在正点原子 i.MX6ULL Mini V2.2 开发板上，从裸机一路学到 Nix：裸机 → U-Boot → Linux 内核 → 驱动 → Buildroot → Yocto → Liminix。
+
+U-Boot 和内核都用上游主线，不用 NXP 的旧 vendor 树。每个实验都有导读、骨架代码、自动检查和参考答案，多数实验没有板子也能先在 QEMU 里验证。
+
+- 学什么、按什么顺序学：[`docs/roadmap.md`](docs/roadmap.md)
+- 板子的引脚、启动拨码和外设：[`docs/imx6ull-mini-v2.2-baseboard-schematic.md`](docs/imx6ull-mini-v2.2-baseboard-schematic.md)
+- AI 助手和贡献者的约定：[`AGENTS.md`](AGENTS.md)
+
+## 开始
+
+需要启用了 flakes 的 Nix，其余工具都由 `flake.nix` 提供。
+
+```sh
+direnv allow                    # 或者 nix develop
+just setup                      # 安装 git hooks，每次克隆后做一次
+just                            # 列出所有命令
+just check                      # 跑一遍不需要板子的检查
+```
+
+做第一个实验：
+
+```sh
+just baremetal start 01-led     # 把骨架复制到 01-led/work
+just baremetal check 01-led     # 编译并在 QEMU 里检查你的实现
+```
+
+导读在 [`labs/baremetal/01-led/README.md`](labs/baremetal/01-led/README.md)。
+
+## 目录
+
+| 目录 | 内容 |
+| --- | --- |
+| `labs/<阶段>/<编号>-<名字>/` | 实验：`README.md` 导读、`skeleton/` 骨架、`solution/` 参考答案、`work/` 你自己的实现、`check.sh` 检查 |
+| `bsp/` | 跨实验积累的板级成果：设备树、defconfig、补丁、Buildroot 外部树、Yocto layer（阶段 2 起出现） |
+| `board/` | 和真板子打交道：串口、USB 下载、写卡、JTAG |
+| `docs/` | 路线图、硬件资料、学习笔记 |
+| `src/` | 上游源码树，不进 git（阶段 2 起出现） |
+
+## 许可
+
+默认 MIT。源自 Linux 或 U-Boot 的文件用文件头 SPDX 标注的 GPL-2.0 许可。`docs/vendor/` 里的资料归原厂所有。

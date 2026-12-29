@@ -1,0 +1,96 @@
+# AGENTS.md
+
+## Project overview
+
+A guided course in embedded Linux on the ALIENTEK i.MX6ULL Mini V2.2 board: bare metal, U-Boot, the Linux kernel, drivers, Buildroot, Yocto and Nix. The SoC is a single Cortex-A7 (ARMv7-A, 32-bit). The core board is expected to carry 512 MB DDR3L and 8 GB eMMC.
+
+The owner is here to learn. The goal is their understanding, not the fastest route to working code.
+
+- `docs/roadmap.md`: stages, order, version baselines and exit criteria. Read it before planning work.
+- `docs/imx6ull-mini-v2.2-baseboard-schematic.md`: baseboard summary (Chinese) and the source of truth for pins, boot switches and connectors. Check it against the schematic in `docs/vendor/` when in doubt.
+- `labs/<stage>/<nn>-<name>/`: one lab each.
+- `bsp/`: board support that accumulates across labs, such as device trees, defconfigs and patches. It appears in stage 2.
+- `board/`: recipes that touch the real board.
+- `src/`: upstream source trees. Git ignores it. Keep our changes as patches in `bsp/`, not as edits there.
+
+Create a directory when it gets its first real file, not before.
+
+## Setup
+
+- Every tool comes from `flake.nix`. Run `direnv allow` once, or prefix commands with `nix develop -c`.
+- Do not install tools globally. Add them to the dev shell.
+- Nix ignores untracked files: `git add` new files that the flake reads.
+- Run `just setup` once per clone to install the git hooks.
+
+## Commands
+
+Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, registered with `mod` in the root `justfile`.
+
+- `just`: list every recipe.
+- `just check`: all checks that need no board. Run it before finishing any change.
+- `just fmt`, `just lint`, `just typos`: individual steps.
+- `just baremetal start <lab>`: copy the skeleton to `work/`.
+- `just baremetal check <lab> [work|skeleton|solution]`: build and test one variant in QEMU.
+- `just board console`, `usb-boot`, `sd-write`, `jtag`: these need the board. Run them only when the user asks.
+
+## Labs
+
+Each lab directory contains:
+
+- `README.md`: the guide, in Chinese. Sections, in order: 目标, 动手前先想, 背景, 步骤, 检查, 上板, 提示, 想一想.
+- `skeleton/`: code that builds but fails the check. Mark each gap with `TODO(lab)`.
+- `solution/`: the reference answer.
+- `work/`: the owner's own attempt, created by `start` and committed by them.
+- `check.sh`: takes a build directory and prints one `ok:` or `FAIL:` line per requirement.
+
+Rules for assistants:
+
+- Never write or edit files in `work/`, and do not run its checks as a gate for your own changes.
+- When the owner is stuck, ask what they observed, then give the smallest useful hint. Show code from `solution/` only when they ask for the answer.
+- When reviewing `work/`, explain the reason behind each finding and point to the manual section or kernel source.
+- Prepare one lab at a time. Do not generate later labs in advance.
+- A lab is ready when the solution passes its check, the skeleton builds and fails it, and the guide says what the check cannot detect.
+- Do not present guesses about hardware as fact. Cite the reference manual, the schematic or upstream source, or say that it needs checking on the board.
+
+## Hardware facts
+
+- UART1 is the console: 115200 8N1 on the `USB_TTL` connector.
+- LED: GPIO1_IO03, active low. KEY0: GPIO1_IO18, active low. Buzzer: GPIO5_IO01, active low.
+- Ethernet is an SR8201F on ENET2, PHY address 1, reset on GPIO5_IO08. The NXP EVK uses a different PHY.
+- The boot ROM uses on-chip RAM below `0x00907000` and from `0x00918000` up. Only the 68 KB in between is free at boot.
+- On SD and eMMC the boot image starts at offset 1 KiB.
+- QEMU has no i.MX6ULL. `mcimx6ul-evk` is close enough for the CPU, UART, GPIO and timers, but it does not model the pad multiplexer, DDR setup or the boot ROM.
+
+## Safety
+
+- Never burn eFuses: no `fuse prog` in U-Boot and no writes to OCOTP. It is irreversible.
+- Do not write to eMMC until the factory image is backed up, and never without asking first.
+- Prefer booting over USB or from microSD. Both leave the factory system intact.
+- `just board sd-write` destroys the target disk. Never bypass its checks or run `dd` on a disk directly.
+
+## Code style
+
+- `just fmt` decides formatting. C and assembly follow Linux kernel style.
+- Code, comments, commits and this file are in English. Guides, notes, `README.md` and the roadmap are in Chinese.
+- Use mainline Linux and U-Boot APIs only. NXP vendor code is for comparison, never a base.
+- Kernel code must pass `scripts/checkpatch.pl`.
+- Files derived from Linux or U-Boot carry an SPDX line with their original license.
+- Assign cross-compiler prefixes with `:=` in Makefiles. With `?=`, a stale `CROSS_COMPILE` in the environment silently selects another toolchain.
+
+## Testing
+
+- Cover every lab with an automated check where QEMU or the host can observe the behavior.
+- Say explicitly when a change was not tested on the board.
+
+## Upstream projects
+
+- Linux: follow `Documentation/process/coding-assistants.rst`. Never add `Signed-off-by` and never send patches; the owner does both.
+- Liminix does not accept LLM-assisted work. Do not write, review or modify Liminix code or device definitions, here or upstream. The owner does that part alone.
+
+## Commits and releases
+
+- Make atomic commits: each commit holds exactly one logical change. Every commit must pass `just check`.
+- Follow Conventional Commits: `type(scope): description`, in English, for example `feat(baremetal): add UART lab`. Use the stage or directory as the scope.
+- Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+- Versions follow SemVer. `just release` runs the checks, bumps the version, writes `CHANGELOG.md`, commits and tags. Never edit `CHANGELOG.md` by hand. Release at the end of each stage; v1.0.0 is the first Buildroot image that boots.
+- Do not commit, release or push unless the user asks.
