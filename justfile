@@ -14,6 +14,10 @@ default:
 setup:
     cog install-hook --all --overwrite
 
+# Install the extensions in .vscode/extensions.json into an existing VS Code profile
+vscode profile=file_name(justfile_directory()):
+    code --profile {{ quote(profile) }} $(jq -r '.recommendations[] | "--install-extension " + .' .vscode/extensions.json)
+
 # Format all files
 fmt:
     treefmt

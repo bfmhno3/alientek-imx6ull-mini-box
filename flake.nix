@@ -20,7 +20,9 @@
             pkgs.cocogitto
             pkgs.gcc-arm-embedded
             pkgs.gnumake
+            pkgs.jq
             pkgs.just
+            pkgs.just-lsp
             pkgs.nixfmt
             pkgs.openocd
             pkgs.qemu

@@ -1,0 +1,11 @@
+{
+  "C_Cpp.default.compilerPath": "arm-none-eabi-gcc",
+  "C_Cpp.default.compilerArgs": [
+    "-mcpu=cortex-a7",
+    "-marm",
+    "-mfloat-abi=soft",
+    "-ffreestanding"
+  ],
+  "C_Cpp.default.cStandard": "gnu11",
+  "C_Cpp.default.intelliSenseMode": "gcc-arm"
+}

@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "mkhl.direnv",
+    "ms-vscode.cpptools",
+    "amapleaf.linker-script",
+    "squarewave.arm-asm-syntax",
+    "nefrob.vscode-just-syntax",
+    "jnoortheen.nix-ide",
+    "tombi-toml.tombi",
+    "editorconfig.editorconfig",
+    "timonwong.shellcheck"
+  ]
+}

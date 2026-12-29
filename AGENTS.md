@@ -29,6 +29,7 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just`: list every recipe.
 - `just check`: all checks that need no board. Run it before finishing any change.
 - `just fmt`, `just lint`, `just typos`: individual steps.
+- `just vscode [profile]`: install the recommended VS Code extensions.
 - `just baremetal start <lab>`: copy the skeleton to `work/`.
 - `just baremetal check <lab> [work|skeleton|solution]`: build and test one variant in QEMU.
 - `just board console`, `usb-boot`, `sd-write`, `jtag`: these need the board. Run them only when the user asks.

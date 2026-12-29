@@ -17,7 +17,10 @@ direnv allow                    # 或者 nix develop
 just setup                      # 安装 git hooks，每次克隆后做一次
 just                            # 列出所有命令
 just check                      # 跑一遍不需要板子的检查
+just vscode                     # 给 VS Code 装扩展
 ```
+
+`just vscode` 把 `.vscode/extensions.json` 里的扩展装进和仓库目录同名的 profile。profile 需要先存在，用 `code --profile alientek-imx6ull-mini-box .` 打开一次即可创建；装到别的 profile 用 `just vscode <名字>`。
 
 做第一个实验：
 
