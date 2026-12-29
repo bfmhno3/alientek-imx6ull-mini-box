@@ -1,0 +1,17 @@
+# name sha256 url
+# Used by fetch-references.sh; docs/references.md describes each file.
+imx6ull-reference-manual.pdf 7bf1aaaa2b108e6dc9b1e6f73deefd7b955090564bf39c4a7e57a5fcc4e861fa https://d2mu86a8belxbg.cloudfront.net/attachments/98151ade-50d6-413a-b6dc-11a2cf75c8ef/d64e83b1-362c-482c-b68d-8cd320410822/f2f69c32-0b21-497a-a02f-f82803126509imx6ullrm.pdf
+imx6ull-datasheet-industrial.pdf 535b5733995876629601c87eef772ddc223657f982f20da376c114e259b7be5b https://www.nxp.com/docs/en/data-sheet/IMX6ULLIEC.pdf
+imx6ull-datasheet-consumer.pdf fe67b88543371a253588038e58528fcb427247dd7c9ac219032f8037e9e2a4b3 https://www.nxp.com/docs/en/data-sheet/IMX6ULLCEC.pdf
+imx6ull-errata.pdf 005081854f4c1a2f8660bb72cf80188d0cab6465d5104d1b27d465986a9c1cbf https://www.nxp.com/docs/en/errata/IMX6ULLCE.pdf
+imx6ull-hardware-development-guide.pdf 05f66fd4940f17fcf36db64f6e46026202cf7a7c4e883f3cf6e2ff27927287c4 https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/imx-processors/230027/1/IMX6ULLHDG.pdf
+armv7-a-architecture-reference-manual.pdf 294668ae6480133b32d85e9567cc77c5eb0e1232decdf42cac7ab480e884f6e0 https://documentation-service.arm.com/static/5f8daeb7f86e16515cdb8c4e
+cortex-a7-mpcore-trm.pdf 80ad066eecf62c9ab265ec581a09f90b0a15e909902415ba534e8eb6349c563a https://documentation-service.arm.com/static/602cf701083323480d479d18?token=
+cortex-a-programmers-guide.pdf 8fe7723a5b46da6af0191ef127477606eca9d17c9ed20e26ad690806c41ffb5d https://documentation-service.arm.com/static/6893ad23e7f7ce6150e88d37?token=
+gic-v2-architecture.pdf 7a05a16404e2e1099a456b398d1c9c4e148629b25a455bc22647dbcaeb80abda https://documentation-service.arm.com/static/5f8ff21df86e16515cdbfafe?token=
+aapcs32.pdf 1bb05c5e2bea7636031e88d2383c9304f07092f1f082c32050ae2fb154c9080e https://github.com/ARM-software/abi-aa/releases/download/2025Q4/aapcs32.pdf
+gnu-ld.pdf b9d9e90d3dde5190d138b7bb62b568beb4434452104709b59bdc5390e5601b6e https://sourceware.org/binutils/docs/ld.pdf
+gnu-as.pdf 3ca79c3183de3280c40621f5ad37afbc16061d56c4a44552b9dce9b4468d89b0 https://sourceware.org/binutils/docs/as.pdf
+sr8201f-datasheet.pdf 36c9a47a42da225b5d2b1fe59a674b444a57355cc8bd946b56fbc5d030dc66fd http://whycan.com/files/members/421/CoreChips-SR8201F-datasheet.pdf
+tja1050-datasheet.pdf f95c1ffa13e4d80e63e520a7d842cc8bcd98f8c945cf8939d51b31368d0f77a0 https://www.nxp.com/docs/en/data-sheet/TJA1050.pdf
+sp3485-datasheet.pdf e3f71227b89ae4ba0a925dec9138f2ea2746c5651ec593b52bce275cb67dbc70 https://www.maxlinear.com/ds/sp3485.pdf

@@ -6,6 +6,7 @@ U-Boot 和内核都用上游主线，不用 NXP 的旧 vendor 树。每个实验
 
 - 学什么、按什么顺序学：[`docs/roadmap.md`](docs/roadmap.md)
 - 板子的引脚、启动拨码和外设：[`docs/imx6ull-mini-v2.2-baseboard-schematic.md`](docs/imx6ull-mini-v2.2-baseboard-schematic.md)
+- 芯片手册等参考资料：[`docs/references.md`](docs/references.md)
 - AI 助手和贡献者的约定：[`AGENTS.md`](AGENTS.md)
 
 ## 开始
@@ -17,6 +18,7 @@ direnv allow                    # 或者 nix develop
 just setup                      # 安装 git hooks，每次克隆后做一次
 just                            # 列出所有命令
 just check                      # 跑一遍不需要板子的检查
+just refs                       # 下载芯片手册等参考资料（约 60 MB）
 just vscode                     # 给 VS Code 装扩展
 ```
 

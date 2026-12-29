@@ -8,6 +8,7 @@ The owner is here to learn. The goal is their understanding, not the fastest rou
 
 - `docs/roadmap.md`: stages, order, version baselines and exit criteria. Read it before planning work.
 - `docs/imx6ull-mini-v2.2-baseboard-schematic.md`: baseboard summary (Chinese) and the source of truth for pins, boot switches and connectors. Check it against the schematic in `docs/vendor/` when in doubt.
+- `docs/references.md`: index of manuals and data sheets. `just refs` downloads them into `docs/vendor/downloads/`, which git ignores; do not commit them. Add new ones to `docs/references.tsv`.
 - `labs/<stage>/<nn>-<name>/`: one lab each.
 - `bsp/`: board support that accumulates across labs, such as device trees, defconfigs and patches. It appears in stage 2.
 - `board/`: recipes that touch the real board.
@@ -29,6 +30,7 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just`: list every recipe.
 - `just check`: all checks that need no board. Run it before finishing any change.
 - `just fmt`, `just lint`, `just typos`: individual steps.
+- `just refs`: download the reference documents.
 - `just vscode [profile]`: install the recommended VS Code extensions.
 - `just baremetal start <lab>`: copy the skeleton to `work/`.
 - `just baremetal check <lab> [work|skeleton|solution]`: build and test one variant in QEMU.

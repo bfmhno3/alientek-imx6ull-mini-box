@@ -18,6 +18,10 @@ setup:
 vscode profile=file_name(justfile_directory()):
     code --profile {{ quote(profile) }} $(jq -r '.recommendations[] | "--install-extension " + .' .vscode/extensions.json)
 
+# Download the reference manuals into docs/vendor/downloads
+refs:
+    docs/fetch-references.sh
+
 # Format all files
 fmt:
     treefmt

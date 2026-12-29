@@ -18,6 +18,7 @@
           packages = [
             pkgs.clang-tools
             pkgs.cocogitto
+            pkgs.curl
             pkgs.gcc-arm-embedded
             pkgs.gnumake
             pkgs.jq
