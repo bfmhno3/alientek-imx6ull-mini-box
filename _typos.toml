@@ -1,0 +1,10 @@
+[default.extend-words]
+packt = "packt"
+tio = "tio"
+
+[files]
+extend-exclude = [
+  "CHANGELOG.md",
+  "docs/imx6ull-mini-v2.2-baseboard-schematic.md",
+  "docs/vendor",
+]

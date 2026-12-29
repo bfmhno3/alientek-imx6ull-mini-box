@@ -1,0 +1,18 @@
+[formatter.c]
+command = "clang-format"
+options = ["-i"]
+includes = ["*.c", "*.h"]
+
+[formatter.nix]
+command = "nixfmt"
+includes = ["*.nix"]
+
+[formatter.shell]
+command = "shfmt"
+options = ["--write"]
+includes = ["*.sh"]
+
+[formatter.toml]
+command = "taplo"
+options = ["format"]
+includes = ["*.toml"]

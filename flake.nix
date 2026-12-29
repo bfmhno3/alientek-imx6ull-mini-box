@@ -1,0 +1,39 @@
+{
+  description = "Embedded Linux from bare metal to Nix on the ALIENTEK i.MX6ULL Mini";
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+
+  outputs =
+    { nixpkgs, ... }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forEachSystem = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+    in
+    {
+      devShells = forEachSystem (pkgs: {
+        default = pkgs.mkShellNoCC {
+          packages = [
+            pkgs.clang-tools
+            pkgs.cocogitto
+            pkgs.gcc-arm-embedded
+            pkgs.gnumake
+            pkgs.just
+            pkgs.nixfmt
+            pkgs.openocd
+            pkgs.qemu
+            pkgs.shellcheck
+            pkgs.shfmt
+            pkgs.taplo
+            pkgs.tio
+            pkgs.treefmt
+            pkgs.typos
+            pkgs.ubootTools
+            pkgs.uuu
+          ];
+        };
+      });
+    };
+}

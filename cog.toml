@@ -1,0 +1,27 @@
+branch_whitelist = ["main"]
+ignore_merge_commits = true
+tag_prefix = "v"
+pre_bump_hooks = ["just check"]
+
+[changelog]
+path = "CHANGELOG.md"
+template = "remote"
+remote = "github.com"
+owner = "bfmhno3"
+repository = "alientek-imx6ull-mini-box"
+authors = [{ signature = "bfmhno3", username = "bfmhno3" }]
+
+[git_hooks.commit-msg]
+script = """#!/bin/sh
+exec nix develop --command cog verify --file "$1"
+"""
+
+[git_hooks.pre-commit]
+script = """#!/bin/sh
+exec nix develop --command just fmt-check typos
+"""
+
+[git_hooks.pre-push]
+script = """#!/bin/sh
+exec nix develop --command just check
+"""
