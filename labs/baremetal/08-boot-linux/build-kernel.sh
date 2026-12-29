@@ -38,6 +38,7 @@ if [[ ! -f $out/.config ]]; then
     kmake olddefconfig
 fi
 kmake zImage nxp/imx/imx6ul-14x14-evk.dtb
+ln -sfn "${out##*/}" "$src/build-linux"
 
 # Our own device tree, preprocessed the way the kernel does it.
 arm-none-eabi-gcc -E -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
