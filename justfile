@@ -1,5 +1,8 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Talk to the real board: just board <recipe>
+mod board
+
 # List recipes, including those in modules
 default:
     @just --list --list-submodules
@@ -20,8 +23,12 @@ fmt-check:
 typos:
     typos
 
+# Lint shell scripts
+lint:
+    git ls-files -z '*.sh' | xargs -0 shellcheck
+
 # Run every check that needs no board
-check: fmt-check typos
+check: fmt-check typos lint
 
 # Create a release commit, tag and changelog entry
 release:
