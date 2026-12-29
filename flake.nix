@@ -37,6 +37,21 @@
             pkgs.uuu
           ];
         };
+
+        # Building Linux also needs a host compiler and OpenSSL headers.
+        kernel = pkgs.mkShell {
+          packages = [
+            pkgs.bc
+            pkgs.bison
+            pkgs.curl
+            pkgs.flex
+            pkgs.gcc-arm-embedded
+            pkgs.gnumake
+            pkgs.perl
+            pkgs.xz
+          ];
+          buildInputs = [ pkgs.openssl ];
+        };
       });
     };
 }

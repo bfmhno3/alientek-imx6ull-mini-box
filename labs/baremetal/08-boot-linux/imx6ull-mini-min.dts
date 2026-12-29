@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * The smallest description of the board that gets a mainline kernel to the
+ * console: memory and UART1. No USDHC is enabled, so the kernel cannot touch
+ * the eMMC, and none of the EVK's board wiring is assumed.
+ */
+/dts-v1/;
+
+#include "imx6ull.dtsi"
+
+/ {
+	model = "ALIENTEK i.MX6ULL Mini, console only";
+	compatible = "fsl,imx6ull";
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x80000000 0x20000000>;
+	};
+};
+
+&iomuxc {
+	pinctrl_uart1: uart1grp {
+		fsl,pins = <
+			MX6UL_PAD_UART1_TX_DATA__UART1_DCE_TX	0x1b0b1
+			MX6UL_PAD_UART1_RX_DATA__UART1_DCE_RX	0x1b0b1
+		>;
+	};
+};
+
+&uart1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_uart1>;
+	status = "okay";
+};

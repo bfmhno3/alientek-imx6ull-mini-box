@@ -15,7 +15,11 @@ check lab variant="work": (build lab variant)
 
 # Test every reference solution
 check-all:
-    for lab in [0-9]*/; do just baremetal check "${lab%/}" solution; done
+    for script in [0-9]*/check.sh; do just baremetal check "${script%/check.sh}" solution; done
+
+# Download and build the mainline kernel that 08-boot-linux boots
+kernel:
+    nix develop ../..#kernel -c 08-boot-linux/build-kernel.sh
 
 # Remove a lab's build output
 clean lab variant="work":
