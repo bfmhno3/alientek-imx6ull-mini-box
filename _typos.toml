@@ -1,6 +1,8 @@
 [default.extend-words]
+afe = "afe"
 packt = "packt"
 tio = "tio"
+tre = "tre"
 
 [files]
 extend-exclude = [
