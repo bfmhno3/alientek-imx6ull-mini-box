@@ -43,7 +43,16 @@ just refs
 | `tja1050-datasheet.pdf` | CAN 收发器 |
 | `sp3485-datasheet.pdf` | RS485 收发器 |
 
+## 原理图
+
+正点原子的原理图提交在 `docs/vendor/`，不由 `just refs` 下载。
+
+| 总结 | 内容 |
+| --- | --- |
+| [Mini V2.2 底板](imx6ull-mini-v2.2-baseboard-schematic.md) | 本仓库使用的底板 |
+| [核心板](imx6ull-core-v2.0-schematic.md) | SoC、DDR、eMMC、电源；版本需在阶段 0 核对 |
+| [ALPHA V2.4 底板](imx6ull-alpha-v2.4-baseboard-schematic.md) | 另一款板子，只作对照 |
+
 ## 没有收录的
 
-- 核心板原理图：底板原理图不包含 DDR、eMMC 和 PMIC。需要时从正点原子的资料包里取，`05-ddr` 之前要拿到。
 - [Bootlin 培训材料](https://bootlin.com/training/) 和内核、U-Boot 文档：在线阅读，链接见[路线图](roadmap.md)。

@@ -13,6 +13,7 @@
 
 这是**底板**原理图。SoC、DDR、eMMC/NAND 和 PMIC 时序在核心板上，本图只给出
 核心板连接器 `IMX1` 的网络名 (pad 名)。
+核心板见[核心板总结](imx6ull-core-v2.0-schematic.md)。
 
 下文的 `GPIOx_IOy` 编号不在原理图上，是按 i.MX6ULL pad 复用关系换算的，
 写设备树或驱动前请对照参考手册的 IOMUXC 章节。

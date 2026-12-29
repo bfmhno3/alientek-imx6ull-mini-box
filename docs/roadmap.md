@@ -56,7 +56,7 @@ AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把�
 ## 阶段 0：认板与环境
 
 - 把 PC 接到 `USB_TTL` 口，用 `just board console` 看出厂系统启动日志，逐行标注是 Boot ROM 之后的谁打印的。
-- 从日志和 `/proc`、`/sys` 确认核心板：预期 512 MB DDR3L、8 GB eMMC。原理图只覆盖底板，这两项以实测为准。
+- 从日志和 `/proc`、`/sys` 确认核心板：预期 512 MB DDR3L、8 GB eMMC。和[核心板原理图](imx6ull-core-v2.0-schematic.md)对照，并核对 SoC、DDR、eMMC 的丝印。
 - 用拨码开关切换启动设备，观察没有有效镜像时 Boot ROM 怎样退回 USB 下载。
 - **备份出厂 eMMC**，包括两个 boot 分区，并记录校验和。没有备份之前，任何实验都不写 eMMC。
 

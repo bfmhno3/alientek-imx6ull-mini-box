@@ -9,6 +9,8 @@ The owner is here to learn. The goal is their understanding, not the fastest rou
 - `docs/roadmap.md`: stages, order, version baselines and exit criteria. Read it before planning work.
 - `docs/imx6ull-mini-v2.2-baseboard-schematic.md`: baseboard summary (Chinese) and the source of truth for pins, boot switches and connectors. Check it against the schematic in `docs/vendor/` when in doubt.
 - `docs/references.md`: index of manuals and data sheets. `just refs` downloads them into `docs/vendor/downloads/`, which git ignores; do not commit them. Add new ones to `docs/references.tsv`.
+- `docs/imx6ull-core-v2.0-schematic.md`: core board summary (Chinese): SoC part, DDR3L, eMMC, power, reset and boot straps.
+- `docs/imx6ull-alpha-v2.4-baseboard-schematic.md`: a different board, kept for comparison only. Never take pins from it.
 - `labs/<stage>/<nn>-<name>/`: one lab each.
 - `bsp/`: board support that accumulates across labs, such as device trees, defconfigs and patches. It appears in stage 2.
 - `board/`: recipes that touch the real board.
