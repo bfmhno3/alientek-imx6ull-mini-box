@@ -13,6 +13,6 @@ options = ["--write"]
 includes = ["*.sh"]
 
 [formatter.toml]
-command = "taplo"
-options = ["format"]
+command = "tombi"
+options = ["format", "--offline"]
 includes = ["*.toml"]

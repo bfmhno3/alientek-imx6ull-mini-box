@@ -26,7 +26,7 @@
             pkgs.qemu
             pkgs.shellcheck
             pkgs.shfmt
-            pkgs.taplo
+            pkgs.tombi
             pkgs.tio
             pkgs.treefmt
             pkgs.typos
