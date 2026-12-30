@@ -36,6 +36,7 @@
               pkgs.clang-tools
               pkgs.cocogitto
               pkgs.curl
+              pkgs.dnsmasq
               pkgs.gcc-arm-embedded
               pkgs.gnumake
               pkgs.jq

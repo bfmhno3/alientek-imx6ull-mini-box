@@ -37,7 +37,7 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just baremetal start <lab>`: copy the skeleton to `work/`.
 - `just baremetal check <lab> [work|skeleton|solution]`: build and test one variant in QEMU.
 - `just baremetal kernel`: download and build the mainline kernel for `08-boot-linux` into `src/`; takes several minutes.
-- `just board console`, `usb-boot`, `sd-write`, `jtag`: these need the board. Run them only when the user asks.
+- `just board console`, `usb-boot`, `sd-write`, `sd-write-disk`, `tftp`, `jtag`: these need the board. Run them only when the user asks.
 
 ## Labs
 
