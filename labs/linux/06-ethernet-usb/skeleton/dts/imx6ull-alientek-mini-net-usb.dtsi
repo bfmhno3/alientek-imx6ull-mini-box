@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* Ethernet on ENET2 and the two USB controllers */
+
+/*
+ * TODO(lab): ENET2 in RMII mode with its PHY: address, reset line and the times
+ * the data sheet asks for, and what powers it.
+ */
+
+/*
+ * TODO(lab): usbotg1 is the OTG socket, whose role the ID pin decides. usbotg2
+ * is a host socket without an over-current signal.
+ */
+
+&iomuxc {
+	/* TODO(lab): the pins of ENET2 and the ID pin of OTG1. */
+};
+
+&iomuxc_snvs {
+	/* TODO(lab): the reset pin of the PHY. */
+};

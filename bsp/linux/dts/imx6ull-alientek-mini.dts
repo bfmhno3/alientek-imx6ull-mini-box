@@ -55,3 +55,4 @@
 };
 
 #include "imx6ull-alientek-mini-gpio-mmc.dtsi"
+#include "imx6ull-alientek-mini-net-usb.dtsi"
