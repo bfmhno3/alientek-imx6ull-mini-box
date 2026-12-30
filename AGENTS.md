@@ -39,6 +39,8 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just baremetal kernel`: download and build the mainline kernel for `08-boot-linux` into `src/`; takes several minutes.
 - `just u-boot check <lab> [work|skeleton|solution]`: build and test one U-Boot lab variant in QEMU.
 - `just u-boot card <lab> [variant]`: make `build/card.img` for the board. `run` boots a lab in QEMU, `gdb` attaches to it.
+- `just linux check <lab> [work|skeleton|solution]`: build and test one kernel lab variant in QEMU. The first run builds the shared kernel.
+- `just linux card <lab> [variant] [u-boot variant]`: make `build/card.img` for the board, with the U-Boot built in `06-boot-methods`. `run` boots a lab in QEMU, `gdb` attaches to it, `menuconfig` edits the configuration of `09-trim-config`.
 - `just board console`, `usb-boot`, `sd-write`, `sd-write-disk`, `tftp`, `jtag`: these need the board. Run them only when the user asks.
 
 ## Labs
@@ -59,6 +61,13 @@ In `labs/u-boot/`:
 - Only the `u-boot/` directory of a variant is laid over the U-Boot source, with the same paths. A file there wins over the one in `bsp/u-boot/files/`.
 - `bsp/u-boot/` plays the role of `lib/`: it holds the reference answers, which are not repeated in `solution/`, and is shown only when the owner asks for the answer. A lab without `solution/` has its whole answer there.
 
+In `labs/linux/`:
+
+- `<lab>/parts` names on one line what `build.sh` builds, in order; a lab without it has nothing to build.
+- A file of a variant wins over the one at the same path in `bsp/linux/`, such as `dts/`, `configs/`, `initramfs/`, `rootfs/`, `card/` and `bootargs-nfs`. Only `01-kbuild`, `04-boot-trace` and `10-vendor-dts` keep their answers outside `bsp/`.
+- `bsp/linux/` plays the role of `lib/`, like `bsp/u-boot/`.
+- `firmware/` is the U-Boot that boots card images in QEMU. It is not a lab.
+
 Rules for assistants:
 
 - Never write or edit files in `work/`, and do not run its checks as a gate for your own changes.
@@ -75,7 +84,7 @@ Rules for assistants:
 - Ethernet is an SR8201F on ENET2, PHY address 1, reset on GPIO5_IO08. The NXP EVK uses a different PHY.
 - The boot ROM uses on-chip RAM below `0x00907000` and from `0x00918000` up. Only the 68 KB in between is free at boot.
 - On SD and eMMC the boot image starts at offset 1 KiB.
-- QEMU has no i.MX6ULL. `mcimx6ul-evk` is close enough for the CPU, UART, GPIO and timers, but it does not model the pad multiplexer, DDR setup or the boot ROM. The `u-boot` shell has a patched QEMU that runs mainline U-Boot with this board's device tree; it hangs when reading 1 MiB from a card at once.
+- QEMU has no i.MX6ULL. `mcimx6ul-evk` is close enough for the CPU, UART, GPIO and timers, but it does not model the pad multiplexer, DDR setup or the boot ROM. The `u-boot` shell has a patched QEMU that runs mainline U-Boot with this board's device tree; it hangs when U-Boot reads 1 MiB from a card at once. U-Boot reads of up to 512 KiB work, and Linux is not affected.
 
 ## Safety
 

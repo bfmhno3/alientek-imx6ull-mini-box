@@ -33,17 +33,17 @@ just baremetal start 01-led     # 把骨架复制到 01-led/work
 just baremetal check 01-led     # 编译并在 QEMU 里检查你的实现
 ```
 
-导读在 [`labs/baremetal/01-led/README.md`](labs/baremetal/01-led/README.md)。裸机阶段做完后，U-Boot 阶段从 [`labs/u-boot/01-run-evk/README.md`](labs/u-boot/01-run-evk/README.md) 开始。
+导读在 [`labs/baremetal/01-led/README.md`](labs/baremetal/01-led/README.md)。裸机阶段做完后，U-Boot 阶段从 [`labs/u-boot/01-run-evk/README.md`](labs/u-boot/01-run-evk/README.md) 开始。内核阶段从 [`labs/linux/01-kbuild/README.md`](labs/linux/01-kbuild/README.md) 开始。
 
 ## 目录
 
 | 目录 | 内容 |
 | --- | --- |
 | `labs/<阶段>/<编号>-<名字>/` | 实验：`README.md` 导读、`skeleton/` 骨架、`solution/` 参考答案、`work/` 你自己的实现（不提交）、`check.sh` 检查；`labs/baremetal/lib/` 放后续裸机实验共用的参考实现 |
-| `bsp/` | 跨实验积累的板级成果：设备树、defconfig、补丁、Buildroot 外部树、Yocto layer（阶段 2 起出现） |
+| `bsp/` | 跨实验积累的板级成果：设备树、defconfig、补丁、根文件系统文件、Buildroot 外部树、Yocto layer（阶段 2 起出现）。`bsp/u-boot/` 和 `bsp/linux/` 也是对应实验的参考答案 |
 | `board/` | 和真板子打交道：串口、USB 下载、写卡、JTAG |
 | `docs/` | 路线图、硬件资料、学习笔记 |
-| `src/` | 上游源码树，不进 git（阶段 2 起出现） |
+| `src/` | 下载的上游源码和内核、BusyBox 的构建目录，不进 git |
 
 ## 许可
 

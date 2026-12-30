@@ -102,12 +102,20 @@ AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把�
 
 ## 阶段 3：内核移植与根文件系统（`labs/linux`）
 
-- 编译主线 6.18，读懂 Kbuild 和 Kconfig 怎样决定哪些文件进内核。
-- 从零写本板设备树：先只有内存、时钟和串口，再逐个加 LED、按键、eMMC/SD、以太网、USB。
-- 跟踪启动：解压 → `start_kernel` → initcall → 挂载根 → 第一个用户进程。
-- 手工做根文件系统：静态 BusyBox 的 initramfs，再到 NFS 根，再到 ext4。
-- 裁剪内核配置，记录每次裁剪的体积和启动时间变化。
-- 对照 vendor 4.1.15 的设备树，解释差异。
+内核用主线 6.18.71，每个实验都能在 QEMU 里检查。出厂 eMMC 已备份时，本阶段的设备树才启用它，实验里只读不写。
+
+| 实验 | 内容 |
+| --- | --- |
+| `01-kbuild` | 加一个自己的文件进内核：Kconfig、Makefile、initcall |
+| `02-console-dts` | 从零写本板设备树：内存、控制台、引脚 |
+| `03-initramfs` | 静态 BusyBox、手写清单的 initramfs、`/init` |
+| `04-boot-trace` | 用 GDB 跟踪：解压 → `start_kernel` → initcall → 第一个用户进程 |
+| `05-gpio-mmc` | LED、按键、microSD 和 eMMC |
+| `06-ethernet-usb` | ENET2 和 SR8201F，两个 USB 口 |
+| `07-nfs-root` | 完整的根文件系统：BusyBox init，经 NFS 挂载 |
+| `08-sd-root` | 分区、ext4 根、上电从 SD 卡启动到 shell |
+| `09-trim-config` | 裁剪内核配置，记录体积和启动时间的变化 |
+| `10-vendor-dts` | 对照 NXP 4.1.15 的设备树，解释差异 |
 
 完成标准：板子用自己的 U-Boot、内核、设备树和根文件系统启动，每个文件都说得出来历。
 
