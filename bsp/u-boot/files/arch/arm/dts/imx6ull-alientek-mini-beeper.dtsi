@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+
+/ {
+	beeper {
+		compatible = "gpio-beeper";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_beeper>;
+		gpios = <&gpio5 1 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&iomuxc_snvs {
+	pinctrl_beeper: beepergrp {
+		fsl,pins = <
+			MX6ULL_PAD_SNVS_TAMPER1__GPIO5_IO01	0x10b0
+		>;
+	};
+};

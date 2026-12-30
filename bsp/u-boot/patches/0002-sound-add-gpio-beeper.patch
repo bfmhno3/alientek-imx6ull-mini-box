@@ -1,0 +1,26 @@
+--- a/drivers/sound/Kconfig
++++ b/drivers/sound/Kconfig
+@@ -49,6 +49,13 @@
+ 	  It does not support sound output or any of the other codec
+ 	  features.
+ 
++config SOUND_GPIO_BEEPER
++	bool "Beeper switched by a GPIO"
++	depends on SOUND && DM_GPIO
++	help
++	  Support a beeper with its own oscillator that sounds while a GPIO is
++	  active. It has one pitch.
++
+ config SOUND_I8254
+ 	bool "Intel i8254 timer / beeper"
+ 	depends on X86
+--- a/drivers/sound/Makefile
++++ b/drivers/sound/Makefile
+@@ -8,6 +8,7 @@
+ obj-$(CONFIG_SOUND)	+= i2s-uclass.o
+ obj-$(CONFIG_SOUND)	+= sound-uclass.o
+ obj-$(CONFIG_SOUND_DA7219)	+= da7219.o
++obj-$(CONFIG_SOUND_GPIO_BEEPER)	+= gpio_beeper.o
+ obj-$(CONFIG_I2S_SAMSUNG)	+= samsung-i2s.o
+ obj-$(CONFIG_SOUND_SANDBOX)	+= sandbox.o
+ obj-$(CONFIG_I2S_ROCKCHIP)	+= rockchip_i2s.o rockchip_sound.o

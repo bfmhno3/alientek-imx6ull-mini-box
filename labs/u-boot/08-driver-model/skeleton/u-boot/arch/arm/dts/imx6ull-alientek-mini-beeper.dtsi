@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+
+/*
+ * TODO(lab): the beeper node, with the binding of Linux
+ * (Documentation/devicetree/bindings/input/gpio-beeper.yaml), and its pad.
+ */
