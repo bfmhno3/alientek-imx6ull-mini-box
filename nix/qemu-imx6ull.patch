@@ -1,0 +1,38 @@
+--- a/hw/arm/mcimx6ul-evk.c
++++ b/hw/arm/mcimx6ul-evk.c
+@@ -20,6 +20,20 @@
+ #include "qemu/error-report.h"
+ #include "system/qtest.h"
+ 
++/*
++ * Plain memory behind registers that QEMU does not model. Real devices keep
++ * their place: they are mapped at a higher priority.
++ */
++static void add_register_stub(const char *name, hwaddr base, uint64_t size,
++                              int priority)
++{
++    MemoryRegion *mr = g_new(MemoryRegion, 1);
++
++    memory_region_init_ram(mr, NULL, name, size, &error_fatal);
++    memory_region_add_subregion_overlap(get_system_memory(), base, mr,
++                                        priority);
++}
++
+ static void mcimx6ul_evk_init(MachineState *machine)
+ {
+     static struct arm_boot_info boot_info;
+@@ -50,6 +64,14 @@
+     memory_region_add_subregion(get_system_memory(), FSL_IMX6UL_MMDC_ADDR,
+                                 machine->ram);
+ 
++    /* The SCU, which U-Boot reads although a Cortex-A7 has none */
++    add_register_stub("stub.scu", FSL_IMX6UL_A7MPCORE_ADDR, 0x1000, -2000);
++    /* AIPS-1 to AIPS-3; AIPS-3 exists on the i.MX6ULL only */
++    add_register_stub("stub.aips", 0x02000000, 0x00300000, -2000);
++    /* Unlike an unimplemented device, this one can be read back. */
++    add_register_stub("stub.mmdc", FSL_IMX6UL_MMDC_CFG_ADDR,
++                      FSL_IMX6UL_MMDC_CFG_SIZE, 0);
++
+     for (i = 0; i < FSL_IMX6UL_NUM_USDHCS; i++) {
+         BusState *bus;
+         DeviceState *carddev;
