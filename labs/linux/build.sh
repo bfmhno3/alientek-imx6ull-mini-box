@@ -11,8 +11,9 @@ if (($# != 2)); then
 fi
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
-lab=$here/$1
-variant=$lab/$2
+lab_name=$1 variant_name=$2
+lab=$here/$lab_name
+variant=$lab/$variant_name
 build=$variant/build
 bsp=$repo/bsp/linux
 pristine=$repo/src/linux-6.18.71
@@ -114,6 +115,19 @@ build_rootfs() {
     done
 }
 
+# The files of the FAT partition and, for QEMU, a whole card image. Its U-Boot is
+# one that QEMU can run; `card` builds the image for the board with yours.
+build_card() {
+    local files=$build/files zimage=$build/out/arch/arm/boot/zImage
+    [[ -f $zimage ]] || zimage=$kernel/arch/arm/boot/zImage
+    rm -rf "$files"
+    mkdir -p "$files/extlinux"
+    cp "$zimage" "$build/$dtb_name" "$files/"
+    cp "$(lookup card/extlinux/extlinux.conf)" "$files/extlinux/"
+    "$here/write-card.sh" "$lab_name" "$variant_name" "$build/qemu-card.img" \
+        "$here/firmware/solution/build/u-boot.imx"
+}
+
 # A kernel of the lab's own: the pristine tree, the lab's hook.patch and the
 # variant's linux/ directory on top, configured from allnoconfig.
 build_kernel_tree() {
@@ -165,6 +179,7 @@ for part in "${parts[@]}"; do
     rootfs) build_rootfs ;;
     kernel-tree) build_kernel_tree ;;
     kernel-config) build_kernel_config ;;
+    card) build_card ;;
     *)
         echo "error: unknown part '$part' in $lab/parts" >&2
         exit 1

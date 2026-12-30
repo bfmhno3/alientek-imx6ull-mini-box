@@ -1,0 +1,5 @@
+# Read by sfdisk. Below 4 MiB are the MBR, U-Boot and its environment.
+label: dos
+# FAT32: the kernel, the device tree and extlinux.conf
+start=4MiB, size=64MiB, type=c, bootable
+# TODO(lab): a second partition for the root file system, to the end of the card.

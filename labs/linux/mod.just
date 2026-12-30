@@ -14,7 +14,13 @@ kernel:
 
 # Build a lab; variant is work, skeleton or solution
 build lab variant="work": kernel
+    ! grep -qsw card {{ quote(lab / "parts") }} || just linux _firmware
     {{ in_shell }} ./build.sh {{ quote(lab) }} {{ quote(variant) }}
+
+# The U-Boot that boots card images in QEMU
+_firmware:
+    just u-boot source
+    nix develop ../..#u-boot -c ../u-boot/build.sh ../linux/firmware solution
 
 # Build a lab and test it in QEMU
 check lab variant="work": (build lab variant)
@@ -23,6 +29,10 @@ check lab variant="work": (build lab variant)
 # Test every reference solution
 check-all:
     for script in [0-9]*/check.sh; do [[ ! -f $script ]] || just linux check "${script%/check.sh}" solution; done
+
+# Make a card image for the board with your U-Boot of 06-boot-methods: build/card.img
+card lab variant="work" uboot="work": (build lab variant)
+    {{ in_shell }} ./card.sh {{ quote(lab) }} {{ quote(variant) }} {{ quote(uboot) }}
 
 # Run a lab in QEMU with its console here; quit with Ctrl-a x
 run lab variant="work" *args: (build lab variant)
