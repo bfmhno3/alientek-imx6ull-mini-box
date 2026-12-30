@@ -16,6 +16,7 @@
       devShells = forEachSystem (
         pkgs:
         let
+          cross = pkgs.pkgsCross.armv7l-hf-multiplatform;
           # The i.MX6UL board of QEMU, with memory behind the registers it does not
           # model. Unpatched, mainline U-Boot faults on them.
           qemu-imx6ull =
@@ -56,19 +57,36 @@
             ];
           };
 
-          # Building Linux also needs a host compiler and OpenSSL headers.
+          # Building Linux also needs a host compiler and OpenSSL headers. The Linux
+          # labs add the tools for root file systems, card images and QEMU.
           kernel = pkgs.mkShell {
             packages = [
               pkgs.bc
               pkgs.bison
+              pkgs.cpio
               pkgs.curl
+              pkgs.dtc
+              pkgs.e2fsprogs
+              pkgs.fakeroot
               pkgs.flex
               pkgs.gcc-arm-embedded
               pkgs.gnumake
+              pkgs.mtools
+              pkgs.ncurses
               pkgs.perl
+              pkgs.pkg-config
+              pkgs.python3
+              pkgs.ubootTools
+              pkgs.unfs3
+              pkgs.util-linux
               pkgs.xz
+              qemu-imx6ull
             ];
             buildInputs = [ pkgs.openssl ];
+            # The compiler for userspace programs. These are variables rather than
+            # packages, so that no setup hook makes it the CC of host tools.
+            USER_CROSS_COMPILE = "${cross.buildPackages.gcc}/bin/armv7l-unknown-linux-gnueabihf-";
+            USER_STATIC_LIBC = "${cross.glibc.static}/lib";
           };
 
           # Building U-Boot needs a host compiler, GnuTLS and OpenSSL headers.
