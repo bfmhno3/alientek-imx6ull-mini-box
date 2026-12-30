@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* ALIENTEK i.MX6ULL Mini V2.2 */
+/dts-v1/;
+
+#include "imx6ull.dtsi"
+
+/ {
+	model = "ALIENTEK i.MX6ULL Mini";
+	/* TODO(lab): compatible, from the most to the least specific. */
+
+	/* TODO(lab): tell the kernel where its console is. */
+
+	/* TODO(lab): the RAM of the core board. */
+
+	reg_3v3: regulator-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "DCDC_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+	};
+};
+
+/* TODO(lab): enable UART1 and give it its pins. */
+
+/* On the core board, nWDOG makes the power supply start over. */
+&wdog1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_wdog>;
+	fsl,ext-reset-output;
+};
+
+&iomuxc {
+	/* TODO(lab): the pins of UART1. */
+
+	pinctrl_wdog: wdoggrp {
+		fsl,pins = <
+			MX6UL_PAD_LCD_RESET__WDOG1_WDOG_ANY	0x30b0
+		>;
+	};
+};
