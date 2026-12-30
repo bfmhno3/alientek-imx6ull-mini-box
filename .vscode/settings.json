@@ -4,14 +4,10 @@
     "**/labs/**/*.cfg": "properties",
     "*_defconfig": "kconfig"
   },
-  "C_Cpp.default.includePath": ["${workspaceFolder}/labs/baremetal/lib"],
-  "C_Cpp.default.compilerPath": "arm-none-eabi-gcc",
-  "C_Cpp.default.compilerArgs": [
-    "-mcpu=cortex-a7",
-    "-marm",
-    "-mfloat-abi=soft",
-    "-ffreestanding"
-  ],
-  "C_Cpp.default.cStandard": "gnu11",
-  "C_Cpp.default.intelliSenseMode": "gcc-arm"
+  "C_Cpp.intelliSenseEngine": "disabled",
+  // Also keeps Nix's clangd wrapper from adding the host's C library headers.
+  "clangd.arguments": ["--query-driver=**/arm-none-eabi-gcc"],
+  "[c]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+  }
 }

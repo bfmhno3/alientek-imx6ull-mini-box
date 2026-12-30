@@ -1,7 +1,7 @@
 {
   "recommendations": [
     "mkhl.direnv",
-    "ms-vscode.cpptools",
+    "llvm-vs-code-extensions.vscode-clangd",
     "luveti.kconfig",
     "amapleaf.linker-script",
     "squarewave.arm-asm-syntax",

@@ -3,5 +3,7 @@
 /result-*
 /src
 /docs/vendor/downloads
+/compile_commands.json
+.cache/
 /labs/**/build
 /labs/**/work/

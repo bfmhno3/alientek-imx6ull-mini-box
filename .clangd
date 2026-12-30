@@ -1,0 +1,5 @@
+# Bare-metal code: take the C library headers from the cross toolchain.
+If:
+  PathMatch: labs/(baremetal|u-boot/qemu)/.*
+CompileFlags:
+  Compiler: arm-none-eabi-gcc

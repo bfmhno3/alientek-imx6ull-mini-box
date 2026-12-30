@@ -20,6 +20,10 @@ build lab variant="work": source
 check lab variant="work": (build lab variant)
     {{ in_shell }} {{ quote(lab / "check.sh") }} {{ quote(lab / variant / "build") }}
 
+# Let clangd resolve the headers of the U-Boot sources; needs a built lab
+ide:
+    {{ in_shell }} ./compile-commands.py
+
 # Test every reference solution
 check-all:
     for script in [0-9]*/check.sh; do just u-boot check "${script%/check.sh}" solution; done

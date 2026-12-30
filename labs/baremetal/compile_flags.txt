@@ -1,0 +1,9 @@
+-mcpu=cortex-a7
+-marm
+-mfloat-abi=soft
+-mno-unaligned-access
+-ffreestanding
+-std=gnu11
+-Wall
+-Wextra
+-Ilib
