@@ -53,3 +53,5 @@
 		>;
 	};
 };
+
+#include "imx6ull-alientek-mini-gpio-mmc.dtsi"

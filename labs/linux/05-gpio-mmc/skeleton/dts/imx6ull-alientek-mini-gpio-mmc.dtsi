@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The LED, the button, the microSD card and the eMMC */
+
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+
+/ {
+	/*
+	 * TODO(lab): KEY0 as a gpio-keys button that sends KEY_ENTER. Label it
+	 * "KEY0".
+	 */
+
+	/*
+	 * TODO(lab): the red LED in a gpio-leds node. Give it a color and a
+	 * function instead of a label, and let it beat by default.
+	 */
+};
+
+/* TODO(lab): the microSD card: pins, card detect, power. */
+
+/*
+ * TODO(lab): the eMMC, soldered down, 8 data lines, 3.3 V only. Tell the kernel
+ * everything that it cannot be, so that it does not try. It holds the factory
+ * system: read the guide before you boot this on the board.
+ */
+
+&iomuxc {
+	/* TODO(lab): one group per node above. */
+};
