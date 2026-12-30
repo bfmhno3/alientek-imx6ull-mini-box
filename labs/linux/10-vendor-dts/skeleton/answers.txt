@@ -1,0 +1,13 @@
+# TODO(lab): fill in the right-hand sides.
+# Vendor tree: the size of the memory reserved for CMA, as written there
+cma_bytes=
+# Mainline: the property that makes the watchdog drive its output pin
+wdog_reset_property=
+# Mainline: the property that says a UART has its RTS and CTS pins
+rtscts_property=
+# Mainline: the property that names the clock line of a spi-gpio bus
+spi_sck_property=
+# Mainline: the value of the transmit calibration of the USB PHYs
+tx_d_cal=
+# Mainline: the name of the node of USDHC2, with its address
+usdhc2_node=

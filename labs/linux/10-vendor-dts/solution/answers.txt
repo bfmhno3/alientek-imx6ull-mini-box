@@ -1,0 +1,6 @@
+cma_bytes=0x14000000
+wdog_reset_property=fsl,ext-reset-output
+rtscts_property=uart-has-rtscts
+spi_sck_property=sck-gpios
+tx_d_cal=106
+usdhc2_node=mmc@2194000
