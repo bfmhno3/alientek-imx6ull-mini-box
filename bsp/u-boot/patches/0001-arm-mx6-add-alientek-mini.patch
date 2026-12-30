@@ -1,0 +1,35 @@
+--- a/arch/arm/mach-imx/mx6/Kconfig
++++ b/arch/arm/mach-imx/mx6/Kconfig
+@@ -690,6 +690,14 @@
+ 	  B&R BRPPT2 platform
+ 	  based on Freescale's iMX6 SoC
+ 
++config TARGET_ALIENTEK_IMX6ULL_MINI
++	bool "ALIENTEK i.MX6ULL Mini"
++	depends on MX6ULL
++	select DM
++	select DM_THERMAL
++	select SUPPORT_SPL
++	imply CMD_DM
++
+ config TARGET_O4_IMX6ULL_NANO
+ 	bool "O4-iMX6ULL-NANO"
+ 	depends on MX6ULL
+@@ -709,6 +717,7 @@
+ source "board/ge/bx50v3/Kconfig"
+ source "board/ge/b1x5v2/Kconfig"
+ source "board/aristainetos/Kconfig"
++source "board/alientek/imx6ull-mini/Kconfig"
+ source "board/armadeus/opos6uldev/Kconfig"
+ source "board/boundary/nitrogen6x/Kconfig"
+ source "board/bsh/imx6ulz_smm_m2/Kconfig"
+--- a/arch/arm/dts/Makefile
++++ b/arch/arm/dts/Makefile
+@@ -803,6 +803,7 @@
+ 
+ dtb-$(CONFIG_MX6ULL) += \
+ 	imx6ull-14x14-evk.dtb \
++	imx6ull-alientek-mini.dtb \
+ 	imx6ull-colibri-emmc-eval-v3.dtb \
+ 	imx6ull-colibri-eval-v3.dtb \
+ 	imx6ull-myir-mys-6ulx-eval.dtb \

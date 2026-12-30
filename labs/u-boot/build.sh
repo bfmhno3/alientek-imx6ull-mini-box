@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build U-Boot for one variant of a lab: the pristine source, the files of
-# bsp/u-boot, then the lab's own u-boot/ directory on top. A missing
+# Build U-Boot for one variant of a lab: the pristine source, the patches and
+# files of bsp/u-boot, then the lab's own u-boot/ directory on top. A missing
 # solution/ means that bsp/u-boot holds the whole answer.
 set -euo pipefail
 
@@ -29,17 +29,25 @@ files() {
 }
 
 # Removing a file must bring the one below it back: start over when the set of
-# files changes. Changed contents are handled by the copies below.
+# files or a patch changes. Changed contents are handled by the copies below.
 {
     files "$bsp/files"
     echo "-- $2"
     files "$own"
+    sha256sum "$bsp"/patches/*.patch
 } >"$build/inputs.new"
 if ! cmp -s "$build/inputs.new" "$build/inputs"; then
     rm -rf "$build/src" "$build/out" "$build/inputs"
-    # Symbolic links to the pristine tree.
+    # Symbolic links to the pristine tree; patched files become real copies.
     mkdir "$build/src"
     cp -rs "$pristine/." "$build/src"
+    for patch in "$bsp"/patches/*.patch; do
+        sed -n 's|^+++ b/||p' "$patch" | while read -r file; do
+            [[ ! -L $build/src/$file ]] ||
+                cp --remove-destination "$pristine/$file" "$build/src/$file"
+        done
+        patch -s -d "$build/src" -p1 <"$patch"
+    done
 fi
 
 # overlay <directory> <directory that wins over it>

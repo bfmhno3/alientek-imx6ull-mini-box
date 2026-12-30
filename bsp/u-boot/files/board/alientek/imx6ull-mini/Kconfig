@@ -1,0 +1,15 @@
+if TARGET_ALIENTEK_IMX6ULL_MINI
+
+config SYS_BOARD
+	default "imx6ull-mini"
+
+config SYS_VENDOR
+	default "alientek"
+
+config SYS_CONFIG_NAME
+	default "alientek-imx6ull-mini"
+
+config IMX_CONFIG
+	default "board/alientek/imx6ull-mini/imximage.cfg"
+
+endif
