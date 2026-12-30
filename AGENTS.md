@@ -37,6 +37,8 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just baremetal start <lab>`: copy the skeleton to `work/`.
 - `just baremetal check <lab> [work|skeleton|solution]`: build and test one variant in QEMU.
 - `just baremetal kernel`: download and build the mainline kernel for `08-boot-linux` into `src/`; takes several minutes.
+- `just u-boot check <lab> [work|skeleton|solution]`: build and test one U-Boot lab variant in QEMU.
+- `just u-boot card <lab> [variant]`: make `build/card.img` for the board. `run` boots a lab in QEMU, `gdb` attaches to it.
 - `just board console`, `usb-boot`, `sd-write`, `sd-write-disk`, `tftp`, `jtag`: these need the board. Run them only when the user asks.
 
 ## Labs
@@ -50,6 +52,12 @@ Each lab directory contains:
 - `check.sh`: takes a build directory and prints one `ok:` or `FAIL:` line per requirement.
 
 `labs/baremetal/lib/` holds the reference code that later labs share. A lab's build takes a file from the lab directory first and from `lib/` otherwise. When a lab introduces a module, its reference answer lives in `lib/` and is not repeated in `solution/`. Treat `lib/` like `solution/`: show it only when the owner asks for the answer.
+
+In `labs/u-boot/`:
+
+- `<lab>/configs` lists the defconfig and configuration fragments on one line.
+- Only the `u-boot/` directory of a variant is laid over the U-Boot source, with the same paths. A file there wins over the one in `bsp/u-boot/files/`.
+- `bsp/u-boot/` plays the role of `lib/`: it holds the reference answers, which are not repeated in `solution/`, and is shown only when the owner asks for the answer. A lab without `solution/` has its whole answer there.
 
 Rules for assistants:
 

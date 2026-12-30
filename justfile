@@ -3,6 +3,9 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # Bare-metal labs: just baremetal <recipe>
 mod baremetal 'labs/baremetal'
 
+# U-Boot labs: just u-boot <recipe>
+mod u-boot 'labs/u-boot'
+
 # Talk to the real board: just board <recipe>
 mod board
 
@@ -39,7 +42,7 @@ lint:
     git ls-files -z '*.sh' | xargs -0 shellcheck
 
 # Run every check that needs no board
-check: fmt-check typos lint baremetal::check-all
+check: fmt-check typos lint baremetal::check-all u-boot::check-all
 
 # Create a release commit, tag and changelog entry
 release:

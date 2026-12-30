@@ -1,0 +1,12 @@
+# TODO(lab): fill in the right-hand sides.
+# Read these from build/u-boot.imx, for example with: od -A d -t x4 -N 64
+# Offset of the IVT on the microSD card, in bytes
+ivt_offset=
+# Where the boot ROM puts the image, from the boot data
+load_address=
+# First instruction, from the IVT
+entry=
+# How many registers the DCD writes
+dcd_writes=
+# The mmc device that this board's eMMC is
+emmc_device=

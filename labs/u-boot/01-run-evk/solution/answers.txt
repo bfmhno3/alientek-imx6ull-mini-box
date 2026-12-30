@@ -1,0 +1,11 @@
+# Read these from build/u-boot.imx, for example with: od -A d -t x4 -N 64
+# Offset of the IVT on the microSD card, in bytes
+ivt_offset=0x400
+# Where the boot ROM puts the image, from the boot data
+load_address=0x877ff000
+# First instruction, from the IVT
+entry=0x87800000
+# How many registers the DCD writes
+dcd_writes=60
+# The mmc device that this board's eMMC is
+emmc_device=1
