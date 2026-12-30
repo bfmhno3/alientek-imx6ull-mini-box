@@ -85,12 +85,18 @@ AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把�
 
 ## 阶段 2：U-Boot（`labs/u-boot`）
 
-- 编译 `mx6ull_14x14_evk_defconfig`，通过 USB 下载到内存运行，不写存储。
-- 读启动流程：`start.S` → `board_init_f` → 重定位 → `board_init_r`。
-- 移植本板：新的设备树、defconfig 和 board 目录。重点是 SR8201F PHY（ENET2，地址 1，复位脚 GPIO5_IO08），这是和 NXP EVK 差别最大的地方。
-- 用 SPL 在 C 代码里初始化 DDR，替换 DCD 表，和裸机 `05-ddr` 对照。
-- 环境变量、extlinux、TFTP、FIT 镜像与签名校验。
-- 读驱动模型（DM），和内核的设备模型比较。
+全程不写 eMMC。
+
+| 实验 | 内容 |
+| --- | --- |
+| `01-run-evk` | 在本板上运行 EVK 的 U-Boot：编译 `mx6ull_14x14_evk_defconfig`，经 USB 下载到内存运行 |
+| `02-boot-flow` | 跟踪 U-Boot 的启动：`start.S` → `board_init_f` → 重定位 → `board_init_r` |
+| `03-board-port` | 把 U-Boot 移植到本板：设备树、defconfig、board 目录 |
+| `04-ethernet` | 让 SR8201F 工作（ENET2，地址 1，复位脚 GPIO5_IO08），这是和 NXP EVK 差别最大的地方 |
+| `05-spl` | 用 C 代码初始化 DDR：SPL 替换 DCD，和裸机 `05-ddr` 对照 |
+| `06-boot-methods` | 从 SD 卡和网络启动内核：环境变量、extlinux、TFTP |
+| `07-fit-signed` | FIT 镜像与签名校验 |
+| `08-driver-model` | 写一个 DM 驱动，和内核的设备模型比较 |
 
 完成标准：上电自动从 SD 卡启动自己的 U-Boot，能 `ping` 通主机并通过 TFTP 取内核。
 
