@@ -1,0 +1,20 @@
+# The contents of the initramfs, in the format of the kernel's gen_init_cpio:
+#   dir <name> <mode> <uid> <gid>
+#   nod <name> <mode> <uid> <gid> <type> <major> <minor>
+#   slink <name> <target> <mode> <uid> <gid>
+#   file <name> <location> <mode> <uid> <gid>
+dir /bin 755 0 0
+dir /sbin 755 0 0
+dir /usr 755 0 0
+dir /usr/bin 755 0 0
+dir /usr/sbin 755 0 0
+dir /dev 755 0 0
+dir /proc 755 0 0
+dir /sys 755 0 0
+
+# Where the kernel sends the output of /init before devtmpfs is mounted
+nod /dev/console 600 0 0 c 5 1
+
+file /bin/busybox busybox 755 0 0
+slink /bin/sh busybox 777 0 0
+file /init init 755 0 0

@@ -19,5 +19,7 @@ fi
 rm -rf "$src/extract-busybox"
 mkdir "$src/extract-busybox"
 tar -xf "$tarball" -C "$src/extract-busybox"
+# Out-of-tree builds call /bin/pwd, which not every distribution has.
+sed -i 's,/bin/pwd,pwd,g' "$src/extract-busybox/busybox-$version/Makefile"
 mv "$src/extract-busybox/busybox-$version" "$tree"
 rmdir "$src/extract-busybox"

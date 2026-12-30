@@ -38,6 +38,7 @@ wait_exit() {
 # A numbered marker after it says that it is done; nothing is printed otherwise.
 sh_cmd() {
     local n size
+    [[ ! -e $tmp/no-shell ]] && kill -0 "$qemu_pid" 2>/dev/null || return 0
     n=$(($(cat "$tmp/marker" 2>/dev/null || echo 0) + 1))
     echo "$n" >"$tmp/marker"
     size=$(stat -c %s "$serial")
@@ -51,7 +52,11 @@ sh_cmd() {
 # shell_ready: wait for the prompt, then turn off the echo, the prompt and the
 # kernel messages so that sh_cmd sees only what its command prints.
 shell_ready() {
-    wait_for '[~/] # ' "$serial" 30 || return 1
+    wait_for '[~/] # ' "$serial" 30 || {
+        touch "$tmp/no-shell"
+        return 1
+    }
+    rm -f "$tmp/no-shell"
     # Without echo, BusyBox reads plain lines and does not redraw them.
     sh_cmd 'stty -echo; PS1=' >/dev/null
     sh_cmd 'dmesg -n 1' >/dev/null

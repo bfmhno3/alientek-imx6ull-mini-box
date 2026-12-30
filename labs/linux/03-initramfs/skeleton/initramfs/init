@@ -1,0 +1,7 @@
+#!/bin/sh
+# The first program: mount the kernel's file systems and become a shell.
+
+# TODO(lab): mount proc, sysfs, devtmpfs and debugfs, and make a link in /bin
+# for every applet.
+
+# TODO(lab): hand PID 1 to an interactive shell. What happens if PID 1 exits?

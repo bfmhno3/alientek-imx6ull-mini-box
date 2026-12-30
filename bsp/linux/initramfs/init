@@ -1,0 +1,12 @@
+#!/bin/sh
+# The first program: mount the kernel's file systems and become a shell.
+/bin/busybox mount -t proc none /proc
+# A link in /bin for every applet
+/bin/busybox --install -s /bin
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev
+mount -t debugfs none /sys/kernel/debug
+
+# The kernel panics if PID 1 exits, so replace this script. A new session and a
+# controlling terminal give the shell job control and Ctrl-C.
+exec setsid cttyhack sh
