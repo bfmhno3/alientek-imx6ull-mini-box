@@ -1,0 +1,3 @@
+# Read by BusyBox init: <tty>::<action>:<command>
+# TODO(lab): run /etc/init.d/rcS once, keep a login shell on the console, and
+# say what Ctrl-Alt-Del and shutting down do.

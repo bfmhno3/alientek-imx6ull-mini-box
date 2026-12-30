@@ -1,0 +1,5 @@
+# The kernel command line for a root file system on NFS. @SERVER@, @ROOT@ and
+# @PORT@ stand for the server's address, the exported directory and its port.
+# TODO(lab): add what mounts the root over NFS. The server speaks NFS version 3
+# over TCP, has no lock daemon and no portmapper, and uses one port for both.
+console=ttymxc0,115200

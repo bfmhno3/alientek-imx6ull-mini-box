@@ -1,0 +1,17 @@
+#!/bin/sh
+# The first script that init runs.
+mount -a
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+hostname -F /etc/hostname
+
+# The eMMC holds the factory system: nothing may write to it by accident.
+if [ -e /sys/block/mmcblk1/force_ro ]; then
+    echo 1 >/sys/block/mmcblk1/force_ro
+fi
+
+# With the root on NFS the kernel has configured the network, and doing it again
+# would take the root away.
+if [ -e /sys/class/net/eth0 ] && ! grep -q ' / nfs ' /proc/mounts; then
+    udhcpc -i eth0 -b
+fi

@@ -1,0 +1,6 @@
+# Read by BusyBox init: <tty>::<action>:<command>
+::sysinit:/etc/init.d/rcS
+# A login shell on the console, started again whenever it exits
+ttymxc0::respawn:-/bin/sh
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r

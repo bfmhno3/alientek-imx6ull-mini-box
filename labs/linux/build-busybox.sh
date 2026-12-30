@@ -44,6 +44,7 @@ compile() {
         ldflags="-L$USER_STATIC_LIBC"
     fi
     bmake -j"$(nproc)" CONFIG_EXTRA_LDFLAGS="$ldflags"
+    bmake CONFIG_EXTRA_LDFLAGS="$ldflags" CONFIG_PREFIX="$out/_install" install
 }
 { configure && compile; } >"$out/build.log" 2>&1 || {
     grep -iE 'error|\*\*\*' "$out/build.log" >&2 || tail -n 40 "$out/build.log" >&2

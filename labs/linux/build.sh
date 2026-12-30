@@ -107,9 +107,8 @@ build_initramfs() {
 build_rootfs() {
     local root=$build/rootfs tree
     rm -rf "$root"
-    quiet make -C "$busybox_out" CROSS_COMPILE="$USER_CROSS_COMPILE" \
-        CONFIG_PREFIX="$root" install
-    mkdir -p "$root"/{dev,proc,sys,tmp,run,root,mnt}
+    cp -a "$busybox_out/_install/." "$root"
+    mkdir -p "$root"/{dev,etc,proc,sys,tmp,run,root,mnt}
     for tree in "$bsp/rootfs" "$variant/rootfs"; do
         [[ ! -d $tree ]] || cp -r "$tree/." "$root/"
     done

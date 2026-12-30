@@ -1,0 +1,2 @@
+# <device> <mount point> <type> <options> <dump> <pass>
+# TODO(lab): the kernel's file systems, and memory for /tmp and /run.

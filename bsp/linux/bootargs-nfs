@@ -1,0 +1,3 @@
+# The kernel command line for a root file system on NFS. @SERVER@, @ROOT@ and
+# @PORT@ stand for the server's address, the exported directory and its port.
+console=ttymxc0,115200 root=/dev/nfs rw ip=dhcp nfsroot=@SERVER@:@ROOT@,vers=3,tcp,nolock,port=@PORT@,mountport=@PORT@

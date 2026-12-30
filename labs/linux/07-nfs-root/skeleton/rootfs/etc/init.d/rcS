@@ -1,0 +1,7 @@
+#!/bin/sh
+# The first script that init runs.
+
+# TODO(lab): mount what /etc/fstab names, mount devpts and set the host name.
+
+# TODO(lab): make the eMMC read-only if it is there, and get an address by DHCP
+# unless the root file system came over the network.
