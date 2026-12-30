@@ -2,7 +2,8 @@
 # Boot the small kernel, and look at how the new file got into it.
 set -euo pipefail
 
-build=$1
+# make -C needs an absolute O=
+build=$(realpath "$1")
 # shellcheck source=labs/linux/check-lib.sh
 source "$(dirname "$0")/../check-lib.sh"
 src=$build/src out=$build/out

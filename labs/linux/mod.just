@@ -43,6 +43,10 @@ gdb lab variant="work":
     test -f {{ quote(lab / variant / "build/out/vmlinux") }} && vmlinux=out/vmlinux || vmlinux={{ quote(justfile_directory() / "src/build-linux/vmlinux") }}; \
     cd {{ quote(lab / variant / "build") }} && arm-none-eabi-gdb -ex 'target remote :1234' "$vmlinux"
 
+# Change the kernel configuration of a lab and save it as a defconfig
+menuconfig lab variant="work": (build lab variant)
+    {{ in_shell }} ./menuconfig.sh {{ quote(lab) }} {{ quote(variant) }}
+
 # Remove a lab's build output
 clean lab variant="work":
     rm -rf {{ quote(lab / variant / "build") }}
