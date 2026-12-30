@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+# TODO(lab): declare ALIENTEK_HELLO, a bool that depends on the i.MX6UL family.

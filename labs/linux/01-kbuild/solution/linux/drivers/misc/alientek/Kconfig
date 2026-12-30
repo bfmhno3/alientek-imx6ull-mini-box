@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config ALIENTEK_HELLO
+	bool "Name the board at boot"
+	depends on SOC_IMX6UL
+	help
+	  Print the model of the board from its device tree while the kernel
+	  boots. Say N unless you are doing the kernel build lab.

@@ -1,0 +1,7 @@
+# TODO(lab): fill in the right-hand sides.
+# The Kconfig symbol that puts the driver of the serial console into the kernel
+serial_driver_symbol=
+# The address of the kernel's first instruction, from build/out/System.map (hex)
+stext=
+# How zImage is compressed, from build/out/.config: gzip, lzo, lzma, xz or lz4
+compression=

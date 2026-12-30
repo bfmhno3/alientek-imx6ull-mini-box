@@ -1,0 +1,3 @@
+serial_driver_symbol=CONFIG_SERIAL_IMX
+stext=0xc0008000
+compression=gzip
