@@ -47,7 +47,7 @@ just u-boot start 05-spl
 
 1. 配置片段：SPL 镜像不能带 DCD。
 2. `spl.c` 的颗粒参数：从数据手册查。
-3. `spl.c` 的校准值：填 `05-ddr` 在你板上测到的。参考答案用的是 EVK 的值。
+3. `spl.c` 的校准值：填 `05-ddr` 在你板上测到的。参考答案里是作者板上的实测值。
 4. `spl.c` 的 `board_init_f()`。
 
 其余文件来自 `bsp/u-boot/`；想用自己前面的代码，复制到 `work/u-boot/`。

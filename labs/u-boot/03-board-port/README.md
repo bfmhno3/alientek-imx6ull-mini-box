@@ -81,7 +81,7 @@ just u-boot check 03-board-port
    ```
 
 2. 验证：`mmc list` 只有一项；插卡后 `fatls mmc 0:1`；`led user on` 点亮红灯；按住和松开 KEY0 时各执行一次 `button KEY0`。
-3. 把你在裸机 `05-ddr` 里测到的三个校准值（`MPWLDECTRL0`、`MPDGCTRL0`、`MPRDDLCTL`/`MPWRDLCTL`）填进自己的 DCD：把 `imximage.cfg` 复制到 `work/u-boot/board/alientek/imx6ull-mini/` 再改。
+3. DCD 里的 `MPDGCTRL0`、`MPRDDLCTL`、`MPWRDLCTL` 是在作者的板上用裸机 `05-ddr` 测的。把它们和你测到的对照；要换成自己的值，把 `imximage.cfg` 复制到 `work/u-boot/board/alientek/imx6ull-mini/` 再改。
 
 ## 提示
 

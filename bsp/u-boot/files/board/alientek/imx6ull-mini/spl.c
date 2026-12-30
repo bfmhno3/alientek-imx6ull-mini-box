@@ -76,14 +76,14 @@ static const struct mx6ul_iomux_ddr_regs ddr_ioregs = {
 };
 
 /*
- * Measured on the NXP EVK, the same values as in imximage.cfg. Replace them
- * with what labs/baremetal/05-ddr prints on this board.
+ * The same values as in imximage.cfg. labs/baremetal/05-ddr measured all but
+ * p0_mpwldectrl0 on this board; that one is the NXP EVK's.
  */
 static const struct mx6_mmdc_calibration calibration = {
     .p0_mpwldectrl0 = 0x00000004,
-    .p0_mpdgctrl0 = 0x41640158,
-    .p0_mprddlctl = 0x40403237,
-    .p0_mpwrdlctl = 0x40403C33,
+    .p0_mpdgctrl0 = 0x0155014F,
+    .p0_mprddlctl = 0x3F3F3235,
+    .p0_mpwrdlctl = 0x3F3F4039,
 };
 
 static const struct mx6_ddr_sysinfo sysinfo = {
