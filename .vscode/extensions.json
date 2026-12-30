@@ -2,6 +2,7 @@
   "recommendations": [
     "mkhl.direnv",
     "ms-vscode.cpptools",
+    "luveti.kconfig",
     "amapleaf.linker-script",
     "squarewave.arm-asm-syntax",
     "nefrob.vscode-just-syntax",
