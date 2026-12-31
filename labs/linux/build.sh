@@ -2,7 +2,8 @@
 # Build one variant of a lab. The file `parts` of the lab names what to build, in
 # order. A file of the variant wins over the one at the same path in bsp/linux,
 # and a missing solution/ means that bsp/linux holds the whole answer.
-# Everything goes into <variant>/build.
+# KERNEL_OUT overrides the kernel build tree. Everything goes into
+# <variant>/build.
 set -euo pipefail
 
 if (($# != 2)); then
@@ -17,11 +18,12 @@ variant=$lab/$variant_name
 build=$variant/build
 bsp=$repo/bsp/linux
 pristine=$repo/src/linux-6.18.71
-kernel=$repo/src/build-linux
+kernel=${KERNEL_OUT:-$repo/src/build-linux}
 dtb_name=imx6ull-alientek-mini.dtb
 
 if [[ ! -d $variant && $2 != solution ]]; then
-    echo "error: no $1/$2, run: just linux start $1" >&2
+    stage=$(cd "$lab/.." && pwd)
+    echo "error: no ${lab##*/}/$2, run: just ${stage##*/} start ${lab##*/}" >&2
     exit 1
 fi
 mkdir -p "$build"
@@ -59,7 +61,9 @@ kmake() {
 }
 
 build_dtb() {
-    local stage=$build/dts file
+    local stage=$build/dts file top=${dtb_name%.dtb}.dts
+    # A lab that changes the board has a lab.dts, which includes the board's file.
+    [[ ! -f $variant/dts/lab.dts ]] || top=lab.dts
     # One directory with all sources, so that quoted includes obey the same rule.
     rm -rf "$stage"
     mkdir "$stage"
@@ -69,7 +73,7 @@ build_dtb() {
     arm-none-eabi-gcc -E -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
         -I "$stage" -I "$pristine/scripts/dtc/include-prefixes" \
         -I "$pristine/arch/arm/boot/dts/nxp/imx" \
-        -o "$stage/board.pre" "$stage/${dtb_name%.dtb}.dts"
+        -o "$stage/board.pre" "$stage/$top"
     # The warnings that the kernel turns off, see scripts/Makefile.dtbs.
     "$kernel/scripts/dtc/dtc" -I dts -O dtb -o "$build/$dtb_name" \
         -Wno-unique_unit_address -Wno-unit_address_vs_reg \
@@ -99,10 +103,51 @@ build_initramfs() {
     cp "$file" "$stage/init"
     cp "$build/busybox" "$stage/busybox"
     file=$(lookup initramfs/list)
-    (cd "$stage" && "$kernel/usr/gen_init_cpio" "$file") >"$build/initramfs.cpio"
+    cp "$file" "$stage/list"
+    if [[ -d $build/modules ]]; then
+        echo "dir /modules 755 0 0"
+        for file in "$build"/modules/*.ko; do
+            echo "file /modules/${file##*/} $file 644 0 0"
+        done
+    fi >>"$stage/list"
+    for file in "$build"/programs/*; do
+        [[ ! -f $file ]] || echo "file /bin/${file##*/} $file 755 0 0" >>"$stage/list"
+    done
+    (cd "$stage" && "$kernel/usr/gen_init_cpio" list) >"$build/initramfs.cpio"
     gzip -9 -n -f "$build/initramfs.cpio"
     mkimage -A arm -O linux -T ramdisk -C gzip -d "$build/initramfs.cpio.gz" \
         "$build/uInitrd" >/dev/null
+}
+
+# The modules in the variant's driver/ and, given by the lab, in support/.
+build_modules() {
+    local dir out module
+    rm -rf "$build/modules"
+    mkdir "$build/modules"
+    for dir in "$lab/support" "$variant/driver"; do
+        [[ -f $dir/Makefile ]] || continue
+        out=$build/$(basename "$dir")
+        rm -rf "$out"
+        mkdir "$out"
+        quiet kmake -C "$kernel" M="$dir" MO="$out" W=1 modules
+        grep 'warning:' "$build/build.log" >&2 || true
+        for module in "$out"/*.ko; do
+            arm-none-eabi-strip -g -o "$build/modules/${module##*/}" "$module"
+        done
+    done
+}
+
+# The lab's test programs, statically linked. They may include headers of the
+# driver they test.
+build_programs() {
+    local source name
+    rm -rf "$build/programs"
+    mkdir "$build/programs"
+    for source in "$lab"/programs/*.c; do
+        name=$(basename "$source" .c)
+        "${USER_CROSS_COMPILE:?}gcc" -static -O2 -Wall -pthread -I"$variant/driver" \
+            -L"${USER_STATIC_LIBC:?}" -o "$build/programs/$name" "$source"
+    done
 }
 
 build_rootfs() {
@@ -175,6 +220,8 @@ for part in "${parts[@]}"; do
     case $part in
     dtb) build_dtb ;;
     busybox) build_busybox ;;
+    modules) build_modules ;;
+    programs) build_programs ;;
     initramfs) build_initramfs ;;
     rootfs) build_rootfs ;;
     kernel-tree) build_kernel_tree ;;
