@@ -1,0 +1,6 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print the calls of vault_store() with the wrong key: the trace of a kprobe event
+# with the fields key and name, filtered on the key.
+echo "k-args: not written yet" >&2

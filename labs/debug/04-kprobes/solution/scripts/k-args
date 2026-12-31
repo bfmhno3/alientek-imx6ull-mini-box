@@ -1,0 +1,15 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# Who calls vault_store() with the wrong key? Print those calls.
+# The arguments are in r0, r1 and r2.
+echo 'p:vault_bad vault:vault_store key=%r1:x32 name=+0(%r2):string' >>$T/kprobe_events
+echo 'key != 0x5ec2e7' >$T/events/kprobes/vault_bad/filter
+echo >$T/trace
+echo 1 >$T/events/kprobes/vault_bad/enable
+echo 200 >/sys/kernel/debug/vault/run
+echo 0 >$T/events/kprobes/vault_bad/enable
+cat $T/trace
+
+echo '-:vault_bad' >>$T/kprobe_events
+echo >$T/trace

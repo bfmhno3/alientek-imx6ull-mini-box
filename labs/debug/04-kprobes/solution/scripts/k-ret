@@ -1,0 +1,11 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# How often does vault_store() return what? Print "<value> <count>" lines.
+echo 'r:vault_ret vault:vault_store ret=$retval:s32' >>$T/kprobe_events
+echo 'hist:keys=ret' >$T/events/kprobes/vault_ret/trigger
+echo 200 >/sys/kernel/debug/vault/run
+sed -nE 's/^\{ ret: +(-?[0-9]+) \} hitcount: +([0-9]+).*/\1 \2/p' $T/events/kprobes/vault_ret/hist
+
+echo '!hist:keys=ret' >$T/events/kprobes/vault_ret/trigger
+echo '-:vault_ret' >>$T/kprobe_events

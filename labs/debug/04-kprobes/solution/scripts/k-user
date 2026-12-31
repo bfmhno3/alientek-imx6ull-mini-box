@@ -1,0 +1,17 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# Which drawers does vault-user ask pick_key() about? A uprobe on a program
+# takes an offset in the file: the symbol's address minus the bias.
+address=$(awk '$3 == "pick_key" { print $1 }' /bin/vault-user.sym)
+bias=$(sed -n 's/^# bias //p' /bin/vault-user.sym)
+offset=$(printf '0x%x' $((0x$address - bias)))
+echo "p:pick /bin/vault-user:$offset drawer=%r0:u32" >>$T/uprobe_events
+echo >$T/trace
+echo 1 >$T/events/uprobes/pick/enable
+vault-user 20
+echo 0 >$T/events/uprobes/pick/enable
+cat $T/trace
+
+echo '-:pick' >>$T/uprobe_events
+echo >$T/trace

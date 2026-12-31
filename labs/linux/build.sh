@@ -144,7 +144,9 @@ build_modules() {
 }
 
 # The lab's test programs, statically linked. They may include headers of the
-# driver they test.
+# driver they test. With a file `export-symbols` in the lab, each program comes
+# with <name>.sym: nm's list, after a line "# bias 0x..." that says by how much
+# the addresses of the code differ from its offsets in the file.
 build_programs() {
     local source name
     rm -rf "$build/programs"
@@ -154,7 +156,19 @@ build_programs() {
         name=$(basename "$source" .c)
         "${USER_CROSS_COMPILE:?}gcc" -static -O2 -Wall -pthread -I"$variant/driver" \
             -L"${USER_STATIC_LIBC:?}" -o "$build/programs/$name" "$source"
+        [[ ! -f $lab/export-symbols ]] || export_symbols "$build/programs/$name"
     done
+}
+
+# export_symbols <program>: write <program>.sym
+export_symbols() {
+    local address offset
+    read -r address offset < <("${USER_CROSS_COMPILE}readelf" -SW "$1" |
+        sed -nE 's/.*\] \.text +PROGBITS +([0-9a-f]+) ([0-9a-f]+) .*/\1 \2/p')
+    {
+        printf '# bias 0x%x\n' $((16#$address - 16#$offset))
+        "${USER_CROSS_COMPILE}nm" "$1"
+    } >"$1.sym"
 }
 
 # A static perf, installed as a program.

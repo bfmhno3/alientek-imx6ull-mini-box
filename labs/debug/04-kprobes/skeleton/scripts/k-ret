@@ -1,0 +1,6 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print what vault_store() returns, how often: one line "<value> <count>" for each,
+# from a kretprobe event.
+echo "k-ret: not written yet" >&2

@@ -1,0 +1,6 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print the trace of a uprobe on pick_key() while "vault-user 20" runs, with the
+# argument in a field called drawer.
+echo "k-user: not written yet" >&2
