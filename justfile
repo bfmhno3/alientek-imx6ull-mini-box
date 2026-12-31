@@ -12,6 +12,9 @@ mod linux 'labs/linux'
 # Driver labs: just drivers <recipe>
 mod drivers 'labs/drivers'
 
+# Debugging and tracing labs: just debug <recipe>
+mod debug 'labs/debug'
+
 # Talk to the real board: just board <recipe>
 mod board
 
@@ -48,7 +51,7 @@ lint:
     git ls-files -z '*.sh' | xargs -0 shellcheck
 
 # Run every check that needs no board
-check: fmt-check typos lint baremetal::check-all u-boot::check-all linux::check-all drivers::check-all
+check: fmt-check typos lint baremetal::check-all u-boot::check-all linux::check-all drivers::check-all debug::check-all
 
 # Create a release commit, tag and changelog entry
 release:

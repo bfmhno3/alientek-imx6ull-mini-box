@@ -3,10 +3,11 @@
 # shellcheck disable=SC2034 # variant is read by the check scripts
 # Helpers for the driver lab checks. Source this file after setting build=<build
 # directory>. It builds on the Linux helpers, which give report, expect, sh_cmd,
-# shell_ready, stop_qemu, $tmp and $serial.
+# shell_ready, stop_qemu, $tmp and $serial. The debug labs use it too: they set
+# $kernel_out to the kernel to boot, and $bootargs adds to its command line.
 # shellcheck source=labs/linux/check-lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../linux/check-lib.sh"
-kernel_out=$repo/src/build-linux-drivers
+kernel_out=${kernel_out:-$repo/src/build-linux-drivers}
 lab_dir=$(cd "$(dirname "$0")" && pwd)
 # The variant that was built: work, skeleton or solution
 variant=$(cd "$build/.." && pwd)
@@ -28,7 +29,7 @@ boot() {
     drain_pids=$!
     cat <>"$tmp/mon.out" >"$tmp/mon.log" 4>&- 6>&- &
     drain_pids+=" $!"
-    start_linux 'console=ttymxc0,115200' -accel tcg -nic none \
+    start_linux "console=ttymxc0,115200${bootargs:+ $bootargs}" -accel tcg -nic none \
         -qtest "pipe:$tmp/qtest" -qtest-log none \
         -chardev "pipe,id=mon,path=$tmp/mon" -mon chardev=mon,mode=readline \
         -global driver=imx.gpio,property=has-upper-pin-irq,value=true \

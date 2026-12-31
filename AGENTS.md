@@ -42,6 +42,7 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just linux check <lab> [work|skeleton|solution]`: build and test one kernel lab variant in QEMU. The first run builds the shared kernel.
 - `just linux card <lab> [variant] [u-boot variant]`: make `build/card.img` for the board, with the U-Boot built in `06-boot-methods`. `run` boots a lab in QEMU, `gdb` attaches to it, `menuconfig` edits the configuration of `09-trim-config`.
 - `just drivers check <lab> [work|skeleton|solution]`: build and test one driver lab variant in QEMU. The first run builds the driver kernel. `run` boots a lab, `pin` sets an input pin of the running guest, `gdb` attaches, `ide` writes `compile_commands.json`.
+- `just debug check <lab> [work|skeleton|solution]`: build and test one debug lab variant in QEMU. The first run builds the kernel the lab names. `kernel` builds only that, `run` boots a lab, `gdb` attaches to it, `ide` writes `compile_commands.json`.
 - `just board console`, `usb-boot`, `sd-write`, `sd-write-disk`, `tftp`, `jtag`: these need the board. Run them only when the user asks.
 
 ## Labs
@@ -75,6 +76,12 @@ In `labs/drivers/`:
 - A variant holds `driver/` (external modules) and, when the board changes, `dts/lab.dts`. Reference answers are in `solution/`, not in `bsp/`. `programs/` and `support/` are given code; `qemu-args` adds QEMU devices.
 - The labs use their own kernel flavour (`src/build-linux-drivers`): the shared configuration plus `bsp/linux/configs/drivers.config`, with debugging options and without the drivers the labs replace.
 - `check-lib.sh` also runs `checkpatch.pl`, sparse, load and unload rounds with kmemleak, and looks for kernel complaints.
+
+In `labs/debug/`:
+
+- `<lab>/parts` and the variants work as in `labs/drivers/`. `scripts/` holds shell scripts that run in the guest (a variant's file wins over the lab's), `bpf/` eBPF programs with their loaders.
+- `<lab>/kernel` names the kernel: `trace`, `sanitize` or `kcsan` (x86-64, needs an x86-64 host). A variant's `kernel` file wins, so `echo sanitize >work/kernel` switches.
+- The `*-hunt-*` labs are exercises in finding a bug: the skeleton is a whole driver with a planted bug and has no `TODO(lab)`; its `analysis.md` is for the owner to fill in. Do not name the bug, its class or the faulty line unless the owner asks for the answer, and keep it out of guides, check output, comments and commit messages.
 
 Rules for assistants:
 

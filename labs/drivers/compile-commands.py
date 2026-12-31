@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Tell the editor how the driver sources of this repository are compiled.
+"""Tell the editor how the module sources of a stage's labs are compiled.
 
 Kbuild records the command for every object it builds in the lab's build
-directory. Take the commands from there.
+directory. Take the commands from there. The argument is the stage's directory,
+by default the one of this script.
 """
 
 import json
@@ -10,7 +11,7 @@ import shlex
 import sys
 from pathlib import Path
 
-here = Path(__file__).resolve().parent
+here = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent).resolve()
 repo = here.parent.parent
 # GCC options that clang rejects.
 GCC_ONLY = {
@@ -63,7 +64,7 @@ entries = [
     for source, directory, arguments in commands(build)
 ]
 if not entries:
-    sys.exit("error: no driver build yet, run: just drivers build 01-char-dev solution")
+    sys.exit(f"error: no build yet, run: just {here.name} build <lab> solution")
 
 output = repo / "compile_commands.json"
 if output.exists():

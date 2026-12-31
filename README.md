@@ -33,7 +33,7 @@ just baremetal start 01-led     # 把骨架复制到 01-led/work
 just baremetal check 01-led     # 编译并在 QEMU 里检查你的实现
 ```
 
-导读在 [`labs/baremetal/01-led/README.md`](labs/baremetal/01-led/README.md)。裸机阶段做完后，U-Boot 阶段从 [`labs/u-boot/01-run-evk/README.md`](labs/u-boot/01-run-evk/README.md) 开始。内核阶段从 [`labs/linux/01-kbuild/README.md`](labs/linux/01-kbuild/README.md) 开始。驱动阶段从 [`labs/drivers/01-char-dev/README.md`](labs/drivers/01-char-dev/README.md) 开始。
+导读在 [`labs/baremetal/01-led/README.md`](labs/baremetal/01-led/README.md)。裸机阶段做完后，U-Boot 阶段从 [`labs/u-boot/01-run-evk/README.md`](labs/u-boot/01-run-evk/README.md) 开始。内核阶段从 [`labs/linux/01-kbuild/README.md`](labs/linux/01-kbuild/README.md) 开始。驱动阶段从 [`labs/drivers/01-char-dev/README.md`](labs/drivers/01-char-dev/README.md) 开始。调试与追踪阶段的实验在 `labs/debug/`，用 `just debug <命令>`。
 
 ## 目录
 

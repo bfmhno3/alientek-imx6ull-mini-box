@@ -113,6 +113,12 @@ build_initramfs() {
     for file in "$build"/programs/*; do
         [[ ! -f $file ]] || echo "file /bin/${file##*/} $file 755 0 0" >>"$stage/list"
     done
+    # The scripts that a lab gives or asks for; the variant's win over the lab's.
+    for file in "$lab"/scripts/* "$variant"/scripts/*; do
+        [[ -f $file ]] || continue
+        [[ $file == "$variant"/* || ! -f $variant/scripts/${file##*/} ]] || continue
+        echo "file /bin/${file##*/} $file 755 0 0" >>"$stage/list"
+    done
     (cd "$stage" && "$kernel/usr/gen_init_cpio" list) >"$build/initramfs.cpio"
     gzip -9 -n -f "$build/initramfs.cpio"
     mkimage -A arm -O linux -T ramdisk -C gzip -d "$build/initramfs.cpio.gz" \
@@ -144,9 +150,39 @@ build_programs() {
     rm -rf "$build/programs"
     mkdir "$build/programs"
     for source in "$lab"/programs/*.c; do
+        [[ -f $source ]] || continue
         name=$(basename "$source" .c)
         "${USER_CROSS_COMPILE:?}gcc" -static -O2 -Wall -pthread -I"$variant/driver" \
             -L"${USER_STATIC_LIBC:?}" -o "$build/programs/$name" "$source"
+    done
+}
+
+# A static perf, installed as a program.
+build_perf() {
+    local out
+    out=$("$here/../debug/build-perf.sh")
+    mkdir -p "$build/programs"
+    cp "$out/perf" "$build/programs/perf"
+}
+
+# The eBPF programs of the variant: bpf/<name>.bpf.c runs in the kernel, and
+# bpf/<name>.c loads it and is installed as a program.
+build_bpf() {
+    local source name libbpf out=$build/bpf
+    libbpf=$("$here/../debug/build-libbpf.sh")
+    rm -rf "$out"
+    mkdir -p "$out" "$build/programs"
+    for source in "$variant"/bpf/*.bpf.c; do
+        name=$(basename "$source" .bpf.c)
+        quiet "${BPF_CLANG:?}" -target bpf -D__TARGET_ARCH_arm -O2 -g -Wall \
+            -I"$libbpf/include" -c -o "$out/$name.bpf.o" "$source"
+        grep 'warning:' "$build/build.log" >&2 || true
+        bpftool gen skeleton "$out/$name.bpf.o" >"$out/$name.skel.h"
+        # shellcheck disable=SC2086 # several -L options
+        quiet env NIX_HARDENING_ENABLE= "${USER_CROSS_COMPILE:?}gcc" -static -O2 -Wall \
+            -I"$libbpf/include" -I"$out" -L"${USER_STATIC_LIBC:?}" ${USER_LIBELF_LDFLAGS:?} \
+            -o "$build/programs/$name" "$variant/bpf/$name.c" "$libbpf/lib/libbpf.a" -lelf -lz
+        grep 'warning:' "$build/build.log" >&2 || true
     done
 }
 
@@ -222,6 +258,8 @@ for part in "${parts[@]}"; do
     busybox) build_busybox ;;
     modules) build_modules ;;
     programs) build_programs ;;
+    perf) build_perf ;;
+    bpf) build_bpf ;;
     initramfs) build_initramfs ;;
     rootfs) build_rootfs ;;
     kernel-tree) build_kernel_tree ;;
