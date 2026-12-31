@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with a Modbus thermometer on the RS485 port, behind UART3 */
+
+#include "imx6ull-alientek-mini.dts"
+
+&uart3 {
+	/* PIO only: QEMU's SDMA never works, and these frames are short. */
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+};
+
+/*
+ * TODO(lab): enable &uart3, give it a pinctrl group in &iomuxc for its TX and RX
+ * pads, and describe the thermometer as a child of the port: compatible
+ * "alientek,modbus-thermometer", slave address 17 in "alientek,address", and
+ * 9600 baud in "current-speed".
+ */

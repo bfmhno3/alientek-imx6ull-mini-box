@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with a Modbus thermometer on the RS485 port, behind UART3 */
+
+#include "imx6ull-alientek-mini.dts"
+
+&uart3 {
+	/* PIO only: QEMU's SDMA never works, and these frames are short. */
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_uart3>;
+	status = "okay";
+
+	/*
+	 * No RTS pin and no rs485 property: the circuit around the SP3485
+	 * switches the direction by itself.
+	 */
+	thermometer {
+		compatible = "alientek,modbus-thermometer";
+		alientek,address = <17>;
+		current-speed = <9600>;
+	};
+};
+
+&iomuxc {
+	pinctrl_uart3: uart3grp {
+		fsl,pins = <
+			MX6UL_PAD_UART3_TX_DATA__UART3_DCE_TX	0x1b0b1
+			MX6UL_PAD_UART3_RX_DATA__UART3_DCE_RX	0x1b0b1
+		>;
+	};
+};
