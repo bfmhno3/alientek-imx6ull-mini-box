@@ -88,5 +88,12 @@ for header in sorted((bsp / "include/configs").glob("*.h")) if board else []:
 if not entries:
     sys.exit("error: no U-Boot build yet, run: just u-boot build 08-driver-model solution")
 output = repo / "compile_commands.json"
+if output.exists():
+    # Keep what the other stages put there.
+    entries += [
+        e
+        for e in json.loads(output.read_text())
+        if not any(Path(e["file"]).is_relative_to(d) for d in (here, bsp))
+    ]
 output.write_text(json.dumps(entries, indent=2) + "\n")
 print(f"{output.relative_to(repo)}: {len(entries)} files")

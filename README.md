@@ -24,7 +24,7 @@ just vscode                     # 给 VS Code 装扩展
 
 `just vscode` 把 `.vscode/extensions.json` 里的扩展装进和仓库目录同名的 profile。profile 需要先存在，用 `code --profile alientek-imx6ull-mini-box .` 打开一次即可创建；装到别的 profile 用 `just vscode <名字>`。
 
-C 代码的补全和诊断由 clangd 提供。裸机实验用 `compile_flags.txt`，开箱即用；U-Boot 的 `.c` 文件要知道它们怎么编译。构建过任意 U-Boot 实验后运行一次 `just u-boot ide`（新增了 `.c` 文件或清掉了构建目录后重跑），它在仓库根目录生成 `compile_commands.json`。
+C 代码的补全和诊断由 clangd 提供。裸机实验用 `compile_flags.txt`，开箱即用；U-Boot 的 `.c` 文件要知道它们怎么编译。构建过任意 U-Boot 实验后运行一次 `just u-boot ide`（新增了 `.c` 文件或清掉了构建目录后重跑），它在仓库根目录生成 `compile_commands.json`。驱动代码同理：构建过驱动实验后运行 `just drivers ide`，两者写进同一个文件，互不覆盖。
 
 做第一个实验：
 

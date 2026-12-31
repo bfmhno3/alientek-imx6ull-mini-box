@@ -38,6 +38,10 @@ pin lab bank io level variant="work":
 gdb lab variant="work":
     cd {{ quote(lab / variant / "build") }} && arm-none-eabi-gdb -ex 'target remote :1234' {{ quote(kernel_out / "vmlinux") }}
 
+# Write compile_commands.json for clangd from what has been built
+ide:
+    ./compile-commands.py
+
 # Remove a lab's build output
 clean lab variant="work":
     rm -rf {{ quote(lab / variant / "build") }}
