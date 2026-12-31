@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The PWM output on GPIO1_IO08 and the buzzer, for the modules of this lab */
+
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab):
+ * - a node for the buzzer, compatible "alientek,mini-beeper", with its pin
+ *   group and the property beeper-gpios
+ * - enable pwm1 and give it the pin group for PWM1_OUT
+ * Mind which of the two pin controllers each pad belongs to.
+ */

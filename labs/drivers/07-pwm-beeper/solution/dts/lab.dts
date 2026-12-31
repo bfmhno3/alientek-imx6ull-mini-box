@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The PWM output on GPIO1_IO08 and the buzzer, for the modules of this lab */
+
+#include "imx6ull-alientek-mini.dts"
+
+/ {
+	beeper {
+		compatible = "alientek,mini-beeper";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_beeper>;
+		beeper-gpios = <&gpio5 1 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&pwm1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_pwm1>;
+	status = "okay";
+};
+
+&iomuxc {
+	pinctrl_pwm1: pwm1grp {
+		fsl,pins = <
+			MX6UL_PAD_GPIO1_IO08__PWM1_OUT		0x10b0
+		>;
+	};
+};
+
+/* The pads of the low power domain have a controller of their own. */
+&iomuxc_snvs {
+	pinctrl_beeper: beepergrp {
+		fsl,pins = <
+			MX6ULL_PAD_SNVS_TAMPER1__GPIO5_IO01	0x10b0
+		>;
+	};
+};
