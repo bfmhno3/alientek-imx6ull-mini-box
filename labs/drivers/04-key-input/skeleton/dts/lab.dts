@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with KEY0 left to the lab's driver */
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): delete the board's gpio-keys node and describe KEY0 for your
+ * driver: compatible, pinctrl (the board's group for the pad is fine),
+ * key-gpios, linux,code and debounce-interval.
+ */

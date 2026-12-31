@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with KEY0 left to the lab's driver */
+#include "imx6ull-alientek-mini.dts"
+
+/delete-node/ &{/gpio-keys};
+
+/ {
+	key {
+		compatible = "alientek,mini-key";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_keys>;
+		key-gpios = <&gpio1 18 GPIO_ACTIVE_LOW>;
+		/*
+		 * Not a keyboard key: the console's keyboard handler would open
+		 * the device as soon as it appears, and keep it open.
+		 */
+		linux,code = <BTN_0>;
+		debounce-interval = <30>;
+	};
+};
