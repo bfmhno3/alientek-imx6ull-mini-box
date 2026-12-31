@@ -23,10 +23,13 @@ result=ok
 report "$result" "lab.dts deletes the board's gpio-keys node"
 
 # Boot with a much longer debounce time, so that the edges below are well within
-# it however busy this machine is. It also shows whether the property is read.
+# it however busy this machine is, and with another key code, BTN_1. This also
+# shows whether the properties are read.
 if [[ -n $node ]]; then
     cp "$dtb" "$tmp/slow.dtb"
     fdtput -t u "$tmp/slow.dtb" "$node" debounce-interval 500
+    code=257
+    fdtput -t u "$tmp/slow.dtb" "$node" linux,code "$code"
     dtb=$tmp/slow.dtb
 fi
 

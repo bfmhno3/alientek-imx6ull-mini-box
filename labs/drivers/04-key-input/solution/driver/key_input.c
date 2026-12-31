@@ -44,9 +44,14 @@ static int mini_key_open(struct input_dev *input)
 {
 	struct mini_key *key = input_get_drvdata(input);
 
-	enable_irq(key->irq);
-	/* The key may have moved while nobody was listening. */
+	/*
+	 * The key may have moved while nobody was listening. Report it before
+	 * the interrupt is on, so that the thread cannot report a newer level
+	 * first and be overruled by this one. An edge from here on is latched
+	 * and runs the thread once the interrupt is enabled.
+	 */
 	mini_key_report(key);
+	enable_irq(key->irq);
 	return 0;
 }
 
