@@ -80,6 +80,7 @@
               pkgs.perl
               pkgs.pkg-config
               pkgs.python3
+              pkgs.sparse
               pkgs.ubootTools
               pkgs.unfs3
               pkgs.util-linux

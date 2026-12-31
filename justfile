@@ -9,6 +9,9 @@ mod u-boot 'labs/u-boot'
 # Kernel and root file system labs: just linux <recipe>
 mod linux 'labs/linux'
 
+# Driver labs: just drivers <recipe>
+mod drivers 'labs/drivers'
+
 # Talk to the real board: just board <recipe>
 mod board
 
@@ -45,7 +48,7 @@ lint:
     git ls-files -z '*.sh' | xargs -0 shellcheck
 
 # Run every check that needs no board
-check: fmt-check typos lint baremetal::check-all u-boot::check-all linux::check-all
+check: fmt-check typos lint baremetal::check-all u-boot::check-all linux::check-all drivers::check-all
 
 # Create a release commit, tag and changelog entry
 release:

@@ -1,0 +1,3 @@
+# Linux kernel style also for initialisers and wrapped lines.
+BasedOnStyle: InheritParentConfig
+ContinuationIndentWidth: 8
