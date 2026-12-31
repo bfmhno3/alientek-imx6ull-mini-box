@@ -56,6 +56,8 @@ sysfs 属性用 `driver.dev_groups` 交给驱动核心：`probe` 成功后创建
 
 `ticks_per_ms` 要实测：读两次计数器，中间等一段时间，除以**实际**过去的时间。
 
+计数器本身：时钟源是高频参考时钟，自由运行，不开比较中断；解绑时停下（`EN` 清零）。
+
 ## 步骤
 
 ```sh
@@ -95,13 +97,14 @@ just drivers start 02-platform
 just drivers check 02-platform
 ```
 
-它按两种顺序加载模块，并检查延迟探测、设备链接、计数方向、`ticks_per_ms` 与 `rate_hz` 相差不超过 20%、时钟使能计数和卸载行为；另外还有每个驱动实验都有的项目（`checkpatch.pl`、sparse、反复加载卸载、kmemleak、内核日志）。
+它按两种顺序加载模块，并检查延迟探测、设备链接、计数方向、控制寄存器（时钟源、模式、中断、使能）、解绑后计数器停止、`ticks_per_ms` 与 `rate_hz` 相差不超过 20%、时钟使能计数和卸载行为；另外还有每个驱动实验都有的项目（`checkpatch.pl`、sparse、反复加载卸载、kmemleak、内核日志）。
 
 检查脚本看不出这些：
 
 - 时钟门控：QEMU 不模拟它，时钟关着时寄存器照样能用。`clk_enable_count` 只说明驱动调用过使能。
 - `WAITEN` 之类低功耗位是否设置：QEMU 里计数器从不因为 CPU 休眠而停。
 - `device_lock()` 防的那个竞争：脚本不会在 `probe` 的同时卸载对方。
+- `ticks_per_ms` 是否除以实际过去的时间：除以名义上的等待时间，误差通常也在 20% 以内。
 
 ## 上板
 
@@ -130,7 +133,7 @@ cat /sys/bus/platform/devices/rate-meter/ticks_per_ms
 <details>
 <summary>提示 2：count 不变</summary>
 
-依次确认：时钟源字段不是 0；时钟已使能；`EN` 已置位。`devmem 0x020d0000 32` 可以直接读控制寄存器。
+依次确认：时钟源字段不是 0；时钟已使能；`EN` 已置位。`devmem 0x020d0000 32` 可以直接读控制寄存器。在板子上先确认 `clk_enable_count` 不是 0 再读：访问时钟被关掉的外设可能让系统挂住。
 
 </details>
 

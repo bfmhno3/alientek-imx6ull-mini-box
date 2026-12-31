@@ -32,6 +32,13 @@ if [[ $first =~ ^[0-9]+$ && $last =~ ^[0-9]+$ ]]; then
 fi
 report "$result" "the counter counts down"
 
+# CR: enabled (bit 0), no compare interrupt (bit 2), free-running (bit 3), and
+# the clock source in bits 25:24 is 2, the high frequency reference.
+cr=$(sh_cmd 'devmem 0x020d0000 32')
+running=fail
+[[ $cr == 0x* ]] && (((cr & 0x0300000d) == 0x02000001)) && running=ok
+report "$running" "EPIT1 runs free from the high frequency clock, without interrupt (CR=$cr)"
+
 rate=$(sh_cmd "cat $counter/rate_hz")
 ticks=$(sh_cmd "cat $meter/ticks_per_ms")
 result=fail
@@ -52,6 +59,10 @@ sh_cmd "$unbind" |
     expect "removing the counter's module unbinds the rate meter" '^unbound$'
 [[ $enabled == 1 && $(sh_cmd "cat $clk_count") == 0 ]] && result=ok || result=fail
 report "$result" "the clock is off again afterwards"
+cr=$(sh_cmd 'devmem 0x020d0000 32')
+result=fail
+[[ $running == ok && $cr == 0x* ]] && ((! (cr & 1))) && result=ok
+report "$result" "the counter is stopped once its driver is gone"
 
 sh_cmd "rmmod epit_rate; insmod /modules/epit_counter.ko; insmod /modules/epit_rate.ko; [ -e $meter/ticks_per_ms ] && echo bound" |
     expect "loading the counter first works too" '^bound$'
