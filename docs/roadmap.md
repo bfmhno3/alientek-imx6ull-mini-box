@@ -150,11 +150,26 @@ AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把�
 
 ## 阶段 5：调试与追踪（`labs/debug`）
 
-- 动态打印、debugfs，用 `decode_stacktrace.sh` 和 `faddr2line` 解析 oops。
-- ftrace、kprobe、tracepoint、`perf`、eBPF。
-- lockdep、KASAN、kmemleak、KCSAN：先确认 32 位 ARM 支持哪些，不支持的在 x86 QEMU 上做。
-- 通过串口用 kgdb，通过 JTAG 调试早期启动。
-- 练习：参考答案里有故意植入的缺陷（死锁、释放后使用、竞态），只给现象，由你定位。
+工具实验一个工具一类问题，最后六个练习只给现象。每个实验都在 QEMU 里自动检查；32 位 ARM 没有 KCSAN，`08-kcsan` 用 x86-64 的 QEMU。
+
+| 实验 | 内容 |
+| --- | --- |
+| `01-printk-debugfs` | 动态打印、debugfs |
+| `02-oops` | 读 oops，`decode_stacktrace.sh` 和 `faddr2line` |
+| `03-ftrace` | tracepoint、`function_graph`、`hist` 触发器、`irqsoff` |
+| `04-kprobes` | kprobe、kretprobe、uprobe |
+| `05-perf` | `perf` 采样找热点 |
+| `06-ebpf` | libbpf CO-RE，32 位内核上的注意事项 |
+| `07-sanitizers` | KASAN、UBSAN、KFENCE、kmemleak、lockdep |
+| `08-kcsan` | KCSAN 与内存顺序 |
+| `09-kgdb` | 经串口用 kgdb |
+| `10-early-boot` | `earlycon`，没有输出时用调试器（板上用 JTAG） |
+| `11-hunt-postbox` | 只给现象 |
+| `12-hunt-sessions` | 只给现象 |
+| `13-hunt-bank` | 只给现象 |
+| `14-hunt-lookup` | 只给现象 |
+| `15-hunt-recorder` | 只给现象 |
+| `16-hunt-request` | 只给现象 |
 
 完成标准：不看答案定位全部植入的缺陷，并写出分析过程。
 
