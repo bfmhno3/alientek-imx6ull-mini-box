@@ -23,9 +23,12 @@ fi
 rm -rf "$out"
 mkdir -p "$out/obj"
 
+# The shell's CC and LD are the host's, and they would win over CROSS_COMPILE.
 bmake() {
     NIX_HARDENING_ENABLE='' make -C "$tree/tools/lib/bpf" -j"$(nproc)" ARCH=arm \
-        CROSS_COMPILE="$USER_CROSS_COMPILE" EXTRA_CFLAGS="$USER_LIBELF_CFLAGS" \
+        CROSS_COMPILE="$USER_CROSS_COMPILE" CC="${USER_CROSS_COMPILE}gcc" \
+        LD="${USER_CROSS_COMPILE}ld" AR="${USER_CROSS_COMPILE}ar" \
+        EXTRA_CFLAGS="$USER_LIBELF_CFLAGS" \
         OUTPUT="$out/obj/" DESTDIR="$out" prefix= "$@"
 }
 {
