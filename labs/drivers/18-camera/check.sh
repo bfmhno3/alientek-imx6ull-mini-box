@@ -44,18 +44,36 @@ holds "the sensor's reset is GPIO1_IO02, active low" \
 holds "the sensor's powerdown is GPIO1_IO04, active high" \
     "$(prop $sensor powerdown-gpios u)" "${bank:+$bank 4 0}"
 
-# The mux register offsets of the pads in the CSI's pinctrl group: the first of
-# every six cells of fsl,pins
-pads=
-group=$(prop $csi pinctrl-0 x)
-for name in $(fdtget -l "$dtb" /soc/bus@2000000/pinctrl@20e0000 2>/dev/null); do
-    node=/soc/bus@2000000/pinctrl@20e0000/$name
-    [[ -n $group && $(prop "$node" phandle x) == "$group" ]] || continue
-    pads=$(prop "$node" fsl,pins x | awk '{ for (i = 1; i <= NF; i += 6) print $i }' |
-        sort | tr '\n' ' ')
-done
+# pins_of <node>: "offset of the mux register:mux mode" of every pad in the
+# node's pinctrl-0 groups; a pin is six cells of fsl,pins
+pins_of() {
+    local group name node iomuxc=/soc/bus@2000000/pinctrl@20e0000
+    for group in $(prop "$1" pinctrl-0 x); do
+        for name in $(fdtget -l "$dtb" $iomuxc 2>/dev/null); do
+            node=$iomuxc/$name
+            [[ $(prop "$node" phandle x) == "$group" ]] || continue
+            prop "$node" fsl,pins x | awk '{ for (i = 1; i <= NF; i += 6) print $i ":" $(i + 3) }'
+        done
+    done | sort | tr '\n' ' '
+}
 holds "the CSI's pins are PIXCLK, VSYNC, HSYNC and DATA00-07" \
-    "$pads" "1d8 1dc 1e0 1e4 1e8 1ec 1f0 1f4 1f8 1fc 200 "
+    "$(pins_of $csi)" "1d8:0 1dc:0 1e0:0 1e4:0 1e8:0 1ec:0 1f0:0 1f4:0 1f8:0 1fc:0 200:0 "
+result=fail
+[[ " $(pins_of $i2c)" == *" bc:2 "* && " $(pins_of $i2c)" == *" c0:2 "* ]] && result=ok
+report "$result" "I2C2 uses the two UART5 pads"
+result=fail
+[[ " $(pins_of $sensor)" == *" 1d4:0 "* ]] && result=ok
+report "$result" "the sensor's pin group puts CSI_MCLK on its pad"
+
+clock=$(sed -nE 's/^#define IMX6UL_CLK_CSI[[:space:]]+([0-9]+)$/\1/p' \
+    "$repo/src/linux-6.18.71/include/dt-bindings/clock/imx6ul-clock.h")
+ticks=$(prop $sensor clocks u)
+holds "the sensor's xclk is IMX6UL_CLK_CSI" "$(prop $sensor clock-names) ${ticks#* }" "xclk $clock"
+result=ok
+for supply in AVDD DVDD DOVDD; do
+    [[ -n $(prop $sensor $supply-supply x) ]] || result=fail
+done
+report "$result" "the sensor has its AVDD, DVDD and DOVDD supplies"
 
 boot
 

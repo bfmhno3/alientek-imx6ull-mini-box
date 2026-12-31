@@ -75,7 +75,7 @@ OV5640 ──8 位并行数据、PIXCLK、HSYNC、VSYNC──> CSI ──DMA─�
 节点要这样描述：
 
 - `&csi`：`status = "okay"`，引脚照抄 `imx6ul-14x14-evk.dtsi` 的 `csi1grp`，endpoint 的 `bus-type` 是并行总线（`dt-bindings/media/video-interfaces.h`）。
-- `&i2c2`（`UART5_TX_DATA`/`UART5_RX_DATA`）下的 `camera@3c`：`compatible = "ovti,ov5640"`，8 位总线，`data-shift = <2>`，其余 endpoint 属性参考 evk。时钟 `xclk` 取 `IMX6UL_CLK_CSI`，经 `CSI_MCLK` 引脚输出。
+- `&i2c2`（`UART5_TX_DATA`/`UART5_RX_DATA`）下的 `camera@3c`：`compatible = "ovti,ov5640"`，8 位总线，`data-shift = <2>`，其余 endpoint 属性参考 evk。时钟 `xclk` 取 `IMX6UL_CLK_CSI`，经 `CSI_MCLK` 引脚输出（和 evk 一样，这个焊盘写在传感器节点的引脚组里）。
 - 复位接 `GPIO1_IO02`（低有效），掉电接 `GPIO1_IO04`（高有效）。evk 用的是扩展芯片上的 GPIO，这两项不能照抄。
 - 三路供电 `AVDD`/`DVDD`/`DOVDD` 是 binding 要求的。参考答案用固定稳压器节点代表，这是**假设**，见“上板”。
 
@@ -111,12 +111,12 @@ just drivers start 18-camera
 just drivers check 18-camera
 ```
 
-脚本先用 `fdtget` 检查设备树里的真实链路，再在虚拟机里检查：格式 ioctl 和 `S_FMT` 的调整；两种大小各 30 帧，序号连续、间隔 33 ms（±20 %，取中位数和平均值）、每帧图像逐像素正确；连续三轮开停；带着排队的缓冲区停止和关闭；缓冲区不够时序号跳变；打开着设备解绑再绑定。
+脚本先用 `fdtget` 检查设备树里的真实链路（节点、endpoint、复位和掉电 GPIO、CSI / I2C2 / `CSI_MCLK` 焊盘、时钟和三路供电），再在虚拟机里检查：格式 ioctl 和 `S_FMT` 的调整；两种大小各 30 帧，序号连续、间隔 33 ms（±20 %，取中位数和平均值）、每帧图像逐像素正确；连续三轮开停；带着排队的缓冲区停止和关闭；缓冲区不够时序号跳变；打开着设备解绑再绑定。
 
 检查脚本看不出这些：
 
 - 真实链路能不能出图：QEMU 没有传感器，CSI 只是一块假寄存器。脚本只核对节点写得对不对。
-- 引脚配置值、时钟频率、供电是否正确：QEMU 不模拟 IOMUXC 和这些电源。
+- 引脚的电气配置值、endpoint 的极性属性、实际时钟频率、供电是否正确：QEMU 不模拟 IOMUXC 和这些电源。
 - 单帧的抖动：虚拟机里的定时本来就不准。
 - 画面撕裂之类肉眼才看得出的问题；也没有跑 `v4l2-compliance`。
 - 解绑时还有缓冲区被 `mmap` 着的情况。
@@ -133,9 +133,11 @@ capture formats
 capture stream 640x480
 ```
 
-接摄像头之前要**对照原理图和模块资料确认**，本实验没有核实过：
+**电平**：SoC 的 `CSI_*` 引脚（数据、`HSYNC`、`VSYNC`、`PIXCLK`、`MCLK`）属于 `NVCC_CSI` 电源域，核心板把它接在 **2.8 V**（见[核心板总结](../../../docs/imx6ull-core-v2.0-schematic.md)）。数据手册的绝对最大值是电源域电压加 0.32 V，所以输出 3.3 V 信号的模块会超出引脚耐压，接之前用资料或示波器确认。另一边，I2C2 的上拉、底板上 `CSI_RESET` 和 `CSI_PWDN` 的 10K 上拉都接 3.3 V，`P1` 的 1 脚给模块的也是 3.3 V：确认模块受得了。
 
-- 摄像头座的数据、同步、I2C、复位和掉电信号是否真接在上面说的引脚上。
+接摄像头之前还要**对照原理图和模块资料确认**，本实验没有核实过：
+
+- 模块排针是否和底板的 `P1` 一一对应（`P1` 的信号见[底板原理图摘要](../../../docs/imx6ull-mini-v2.2-baseboard-schematic.md)），它的 D0–D7 是否就是传感器的 D2–D9（`data-shift = <2>` 假定如此）。
 - 模块的供电：它要什么电压、自己有没有稳压器。设备树里的 1.5 V / 1.8 V / 2.8 V 节点只是占位，不会控制任何硬件。
 - 模块的时钟：有些 OV5640 模块自带晶振，那样 `xclk` 应该是一个 `fixed-clock` 节点，`CSI_MCLK` 也不一定接到模块。
 
