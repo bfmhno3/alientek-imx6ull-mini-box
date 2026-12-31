@@ -32,7 +32,7 @@ static ssize_t contents(int fd, char *buf)
 int main(void)
 {
 	static const char zeros[10];
-	struct memo_info info = {0};
+	struct memo_info info = { 0 };
 	/* volatile: or the compiler objects to what these tests are about */
 	void *volatile bad = (void *)1;
 	char buf[SIZE], fill[100];

@@ -91,7 +91,7 @@ static loff_t memo_llseek(struct file *file, loff_t offset, int whence)
 
 static long memo_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 {
-	struct memo_info info = {.size = size};
+	struct memo_info info = { .size = size };
 
 	switch (cmd) {
 	case MEMO_IOC_CLEAR:

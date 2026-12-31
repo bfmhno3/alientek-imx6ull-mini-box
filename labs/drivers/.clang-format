@@ -1,3 +1,8 @@
 # Linux kernel style also for initialisers and wrapped lines.
 BasedOnStyle: InheritParentConfig
 ContinuationIndentWidth: 8
+Cpp11BracedListStyle: false
+# As Linux, but a nested `.field = {` keeps its brace on the line.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
