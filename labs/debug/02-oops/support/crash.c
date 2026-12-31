@@ -143,8 +143,8 @@ static ssize_t trigger_write(struct file *file, const char __user *buf,
 }
 
 static const struct file_operations trigger_fops = {
-    .owner = THIS_MODULE,
-    .write = trigger_write,
+	.owner = THIS_MODULE,
+	.write = trigger_write,
 };
 
 static int __init crash_init(void)
