@@ -163,6 +163,6 @@ ramblk-test
 
 1. 去掉 `BLK_MQ_F_BLOCKING`，写一个新位置时内核日志说什么？不睡眠的话，`queue_rq` 可以怎样处理分配失败（看 `BLK_STS_RESOURCE`）？
 2. `mke2fs` 默认用 1024 字节的块。`logical_block_size=4096` 时不加 `-b 4096` 挂载，失败在哪一步？
-3. 本驱动不支持 `REQ_OP_WRITE_ZEROES`。`blkdiscard -z /dev/ramblk0` 之后 `pages` 是多少？要让清零也不占内存，需要设哪个限制、加哪几行？
+3. 本驱动不支持 `REQ_OP_WRITE_ZEROES`。对 `/dev/ramblk0` 调 `ioctl(BLKZEROOUT)`（BusyBox 的 `blkdiscard` 没有这个功能，在 `ramblk-test.c` 的副本里加几行）之后 `pages` 是多少？要让清零也不占内存，需要设哪个限制、加哪几行？
 4. 对照 `drivers/block/brd.c`：它实现的是 `submit_bio` 而不是 `queue_rq`，省掉了哪一层？它不用锁，读和丢弃并发时靠什么保证页不被提前释放（`brd_lookup_page()`）？它的 discard 对不满一页的部分怎么办？
 5. 对照 `drivers/block/null_blk/`：它用来测什么？它的 `queue_mode`、`irqmode`、`submit_queues` 参数分别改变了请求路径上的哪一段？
