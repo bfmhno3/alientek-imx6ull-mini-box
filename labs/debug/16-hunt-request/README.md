@@ -93,8 +93,8 @@ just debug check 16-hunt-request
 
 ## 想一想
 
-写进 `docs/notes/`：
+先完成分析，再回答。写进 `docs/notes/`：
 
-1. 内核启动时 `jiffies` 为什么从接近回绕的值开始？
-2. `get_jiffies_64()`、`ktime_get()`、`ktime_get_boottime()`、`ktime_get_real()` 各在什么时候用？系统时间被改动时哪些会跳？
-3. 在代码审查里，你会怎样系统地找这一类问题？编译器有什么选项能帮忙？
+1. 怎样写一个测试，让这个缺陷在开机后几秒内必然出现，而不靠碰运气？
+2. `jiffies`、`ktime_get()`、`ktime_get_boottime()`、`ktime_get_real()` 各在什么时候用？系统时间被改动时哪些会跳？
+3. 同一份代码要在 32 位和 64 位机器上运行时，代码审查应该留意什么？
