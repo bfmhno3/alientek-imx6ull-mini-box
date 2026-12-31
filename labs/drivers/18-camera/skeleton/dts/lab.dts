@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with the test camera of this lab and with the camera connector */
+
+#include "imx6ull-alientek-mini.dts"
+#include <dt-bindings/media/video-interfaces.h>
+
+/*
+ * TODO(lab): a node with compatible "alientek,test-camera" for your driver.
+ *
+ * TODO(lab): the camera connector for the mainline drivers: &csi with its pins,
+ * &i2c2 with its pins and a camera@3c node (ovti,ov5640), and the two endpoints
+ * that point at each other. See README.md.
+ */
