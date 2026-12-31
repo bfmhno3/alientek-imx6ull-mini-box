@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with the LED handed to the driver of this lab */
+
+#include "imx6ull-alientek-mini.dts"
+
+/ {
+	/* One owner for the pad: the node for leds-gpio goes. */
+	/delete-node/ leds;
+
+	mini-led {
+		compatible = "alientek,mini-led";
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&pinctrl_leds>;
+		pinctrl-1 = <&pinctrl_leds_sleep>;
+		led-gpios = <&gpio1 3 GPIO_ACTIVE_LOW>;
+		color = <LED_COLOR_ID_RED>;
+		function = LED_FUNCTION_INDICATOR;
+	};
+};
+
+&iomuxc {
+	/* Output driver off, 100 kOhm pull-up: no current through the LED */
+	pinctrl_leds_sleep: ledssleepgrp {
+		fsl,pins = <
+			MX6UL_PAD_GPIO1_IO03__GPIO1_IO03	0xb000
+		>;
+	};
+};

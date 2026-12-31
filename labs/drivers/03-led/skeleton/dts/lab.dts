@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with the LED handed to the driver of this lab */
+
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): delete the leds node of the board, and describe the LED for your
+ * driver: a node with compatible "alientek,mini-led", its GPIO, its colour and
+ * function, and the pinctrl states "default" and "sleep". The group of the
+ * default state is already there (pinctrl_leds); the one for sleep is yours to
+ * add to &iomuxc.
+ */
