@@ -28,6 +28,29 @@ result=fail
 $(fdtget "$dtb" "$node" interrupts 2>/dev/null) == "9 2" ]] && result=ok
 report "$result" "lab.dts wires the interrupt to GPIO1_IO09 and the reset to GPIO5_IO09"
 
+# pins_of <node>: "controller:offset of the mux register:mux mode" of every pad in
+# the node's pinctrl-0 groups; a pin is six cells of fsl,pins
+pins_of() {
+    local group name iomuxc
+    for group in $(fdtget -t x "$dtb" "$1" pinctrl-0 2>/dev/null); do
+        for iomuxc in /soc/bus@2000000/pinctrl@20e0000 /soc/bus@2200000/pinctrl@2290000; do
+            for name in $(fdtget -l "$dtb" $iomuxc 2>/dev/null); do
+                [[ $(fdtget -t x "$dtb" "$iomuxc/$name" phandle 2>/dev/null) == "$group" ]] || continue
+                fdtget -t x "$dtb" "$iomuxc/$name" fsl,pins 2>/dev/null |
+                    awk -v at="${iomuxc##*@}" '{ for (i = 1; i <= NF; i += 6) print at ":" $i ":" $(i + 3) }'
+            done
+        done
+    done | tr '\n' ' '
+}
+# UART5_TX_DATA and UART5_RX_DATA as I2C2
+pads=" $(pins_of $i2c)"
+[[ $pads == *" 20e0000:bc:2 "* && $pads == *" 20e0000:c0:2 "* ]] && result=ok || result=fail
+report "$result" "I2C2 uses the two UART5 pads"
+# GPIO1_IO09, and SNVS_TAMPER9 in the pin controller of the SNVS domain
+pads=" $([[ -z $node ]] || pins_of "$node")"
+[[ $pads == *" 20e0000:80:5 "* && $pads == *" 2290000:2c:5 "* ]] && result=ok || result=fail
+report "$result" "the controller's pin groups hold the interrupt and the reset pad as GPIOs"
+
 # touch <contacts>: "id:x:y[,id:x:y...]", or "" for no finger, then one interrupt
 touch() {
     monitor "qom-set -j /machine/peripheral/touch touch \"$1\""
