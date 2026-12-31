@@ -27,7 +27,7 @@
 5. 卡住时先看 README 里折叠的提示，再问 AI，最后才看 `solution/`。
 6. 写完 `docs/notes/` 里的笔记，然后和参考答案对比。`work/` 只留在本地，不提交。
 
-AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把参考答案验证通过；你负责复现。每次只准备下一个实验，不提前批量生成。
+AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把参考答案验证通过；你负责复现。默认每次只准备下一个实验；你要求时可以一次准备整个阶段。
 
 ## 版本基线
 
@@ -123,20 +123,28 @@ AI 助手负责写导读、骨架、检查脚本和参考答案，并且先把�
 
 每个实验都用现役 API，设备信息来自设备树，不写死寄存器地址。能在 QEMU 或 KUnit 里测的先在那里测。
 
-1. 模块、字符设备、`file_operations`、用户空间接口设计
-2. platform 驱动、设备树匹配、`devm_*`、probe 顺序
-3. pinctrl 与 GPIO descriptor：LED 驱动，再改用 LED 子系统
-4. 中断、threaded IRQ、去抖、input 子系统：按键驱动
-5. 并发：自旋锁、互斥锁、RCU、原子操作、等待队列、`poll`
-6. 定时器、hrtimer、工作队列、kthread
-7. PWM 与蜂鸣器，RTC，看门狗
-8. I2C 与 regmap，SPI
-9. IIO 与片内 ADC
-10. `mmap`、DMA 引擎、cache 一致性
-11. 串口与 RS485，SocketCAN（需要适配器）
-12. 块设备与 blk-mq
-13. 网络设备：读 `fec` 驱动和 PHY 框架
-14. 触摸屏与 V4L2 摄像头（需要配件）
+| 实验 | 内容 |
+| --- | --- |
+| `01-char-dev` | 模块、字符设备、`file_operations`、`ioctl` |
+| `02-platform` | platform 驱动、regmap、延迟 probe、device link |
+| `03-led` | pinctrl 与 GPIO descriptor，先用 sysfs 属性，再用 LED 子系统 |
+| `04-key-input` | threaded IRQ、去抖、input 子系统 |
+| `05-concurrency` | 自旋锁、互斥锁、RCU、等待队列、`poll` |
+| `06-timers` | hrtimer、kthread、延迟工作 |
+| `07-pwm-beeper` | PWM 控制器与蜂鸣器 |
+| `08-rtc-watchdog` | SNVS 实时时钟与看门狗 |
+| `09-i2c-regmap` | I2C 温度传感器、regmap、hwmon、KUnit |
+| `10-spi` | SPI EEPROM 与 nvmem |
+| `11-iio-adc` | 片内 ADC 与 IIO |
+| `12-mmap-dma` | `mmap`、DMA 引擎、cache 一致性 |
+| `13-rs485` | serdev、Modbus RTU、RS485 |
+| `14-can` | SocketCAN 与 FlexCAN |
+| `15-block` | 块设备与 blk-mq |
+| `16-net` | 网络设备、NAPI；读 `fec` 驱动和 PHY 框架 |
+| `17-touch` | GT911 多点触摸 |
+| `18-camera` | V4L2 采集设备和摄像头链路 |
+
+缺配件的实验（I2C/SPI 模块、USB-CAN、USB-RS485、触摸屏、摄像头）在 QEMU 里用虚拟设备完成，配件到手后再上板。
 
 完成标准：自己的驱动通过 `checkpatch.pl` 和 `sparse`，反复加载卸载不泄漏，并且能说明它和主线同类驱动的差别。
 

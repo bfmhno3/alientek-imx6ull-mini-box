@@ -41,6 +41,7 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 - `just u-boot card <lab> [variant]`: make `build/card.img` for the board. `run` boots a lab in QEMU, `gdb` attaches to it.
 - `just linux check <lab> [work|skeleton|solution]`: build and test one kernel lab variant in QEMU. The first run builds the shared kernel.
 - `just linux card <lab> [variant] [u-boot variant]`: make `build/card.img` for the board, with the U-Boot built in `06-boot-methods`. `run` boots a lab in QEMU, `gdb` attaches to it, `menuconfig` edits the configuration of `09-trim-config`.
+- `just drivers check <lab> [work|skeleton|solution]`: build and test one driver lab variant in QEMU. The first run builds the driver kernel. `run` boots a lab, `pin` sets an input pin of the running guest, `gdb` attaches, `ide` writes `compile_commands.json`.
 - `just board console`, `usb-boot`, `sd-write`, `sd-write-disk`, `tftp`, `jtag`: these need the board. Run them only when the user asks.
 
 ## Labs
@@ -68,12 +69,19 @@ In `labs/linux/`:
 - `bsp/linux/` plays the role of `lib/`, like `bsp/u-boot/`.
 - `firmware/` is the U-Boot that boots card images in QEMU. It is not a lab.
 
+In `labs/drivers/`:
+
+- `<lab>/parts` works as in `labs/linux/`; the build reuses `labs/linux/build.sh`.
+- A variant holds `driver/` (external modules) and, when the board changes, `dts/lab.dts`. Reference answers are in `solution/`, not in `bsp/`. `programs/` and `support/` are given code; `qemu-args` adds QEMU devices.
+- The labs use their own kernel flavour (`src/build-linux-drivers`): the shared configuration plus `bsp/linux/configs/drivers.config`, with debugging options and without the drivers the labs replace.
+- `check-lib.sh` also runs `checkpatch.pl`, sparse, load and unload rounds with kmemleak, and looks for kernel complaints.
+
 Rules for assistants:
 
 - Never write or edit files in `work/`, and do not run its checks as a gate for your own changes.
 - When the owner is stuck, ask what they observed, then give the smallest useful hint. Show code from `solution/` only when they ask for the answer.
 - When reviewing `work/`, explain the reason behind each finding and point to the manual section or kernel source.
-- Prepare one lab at a time. Do not generate later labs in advance.
+- Prepare one lab at a time unless the owner asks for a whole stage. Do not generate later labs unasked.
 - A lab is ready when the solution passes its check, the skeleton builds and fails it, and the guide says what the check cannot detect.
 - Do not present guesses about hardware as fact. Cite the reference manual, the schematic or upstream source, or say that it needs checking on the board.
 
