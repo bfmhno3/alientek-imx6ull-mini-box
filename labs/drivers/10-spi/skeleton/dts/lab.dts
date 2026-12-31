@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with an SPI EEPROM on ECSPI3, P4 pins 17 to 20 */
+
+#include "imx6ull-alientek-mini.dts"
+
+&ecspi3 {
+	/* PIO only: QEMU's SDMA never works, and these transfers are short. */
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+};
+
+/*
+ * TODO(lab): enable &ecspi3 with GPIO1_IO20 as its chip select, give it a
+ * pinctrl group in &iomuxc for SCLK, MOSI, MISO and the chip select, and
+ * describe the EEPROM below it: compatible "atmel,at25", chip select 0,
+ * 16384 bytes, pages of 64 bytes, 16-bit addresses.
+ */

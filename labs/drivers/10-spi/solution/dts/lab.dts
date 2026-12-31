@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with an SPI EEPROM on ECSPI3, P4 pins 17 to 20 */
+
+#include "imx6ull-alientek-mini.dts"
+
+&ecspi3 {
+	/* PIO only: QEMU's SDMA never works, and these transfers are short. */
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+	cs-gpios = <&gpio1 20 GPIO_ACTIVE_LOW>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_ecspi3>;
+	status = "okay";
+
+	eeprom@0 {
+		compatible = "atmel,at25";
+		reg = <0>;
+		/* Slow enough for jumper wires */
+		spi-max-frequency = <1000000>;
+		size = <16384>;
+		pagesize = <64>;
+		address-width = <16>;
+	};
+};
+
+&iomuxc {
+	pinctrl_ecspi3: ecspi3grp {
+		fsl,pins = <
+			MX6UL_PAD_UART2_RX_DATA__ECSPI3_SCLK	0x10b0
+			MX6UL_PAD_UART2_CTS_B__ECSPI3_MOSI	0x10b0
+			MX6UL_PAD_UART2_RTS_B__ECSPI3_MISO	0x10b0
+			/* Chip select, driven as a GPIO */
+			MX6UL_PAD_UART2_TX_DATA__GPIO1_IO20	0x10b0
+		>;
+	};
+};
