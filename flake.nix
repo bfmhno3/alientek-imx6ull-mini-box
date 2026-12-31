@@ -18,7 +18,8 @@
         let
           cross = pkgs.pkgsCross.armv7l-hf-multiplatform;
           # The i.MX6UL board of QEMU, with memory behind the registers it does not
-          # model. Unpatched, mainline U-Boot faults on them.
+          # model, which mainline U-Boot needs, and models of the ADC, the CAN
+          # controllers, an SPI EEPROM and a touch controller for the driver labs.
           qemu-imx6ull =
             (pkgs.qemu.override {
               minimal = true;
@@ -28,7 +29,10 @@
                 pname = "qemu-imx6ull";
                 # The network of the U-Boot checks; a minimal build leaves it out.
                 buildInputs = old.buildInputs ++ [ pkgs.libslirp ];
-                patches = (old.patches or [ ]) ++ [ ./nix/qemu-imx6ull.patch ];
+                patches = (old.patches or [ ]) ++ [
+                  ./nix/qemu-imx6ull.patch
+                  ./nix/qemu-imx6ull-devices.patch
+                ];
               });
         in
         {

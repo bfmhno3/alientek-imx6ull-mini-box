@@ -1,0 +1,596 @@
+--- a/hw/adc/Kconfig
++++ b/hw/adc/Kconfig
+@@ -1,2 +1,5 @@
+ config STM32F2XX_ADC
+     bool
++
++config IMX6UL_ADC
++    bool
+--- a/hw/adc/imx6ul_adc.c
++++ b/hw/adc/imx6ul_adc.c
+@@ -0,0 +1,199 @@
++/*
++ * i.MX6UL ADC: single and continuous conversions triggered by software, and
++ * calibration. The samples are the properties ain0 to ain9.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "qemu/osdep.h"
++#include "hw/adc/imx6ul_adc.h"
++#include "hw/core/irq.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "qemu/timer.h"
++
++/* Register numbers, the offset divided by four */
++enum { HC0, HC1, HS, R0, R1, CFG, GC, GS, CV, OFS, CAL };
++
++#define HC_ADCH     0x1f
++#define HC_AIEN     (1u << 7)
++#define HS_COCO0    (1u << 0)
++#define CFG_MODE(x) (((x) >> 2) & 3)
++#define CFG_ADTRG   (1u << 13)
++#define GC_ADCO     (1u << 6)
++#define GC_CAL      (1u << 7)
++
++#define CHANNEL_TEMPERATURE 0x1a
++/* About 25 degrees with the factory calibration of a typical part */
++#define TEMPERATURE_SAMPLE  867
++
++#define CONVERSION_NS (10 * SCALE_US)
++#define CONTINUOUS_NS (100 * SCALE_US)
++
++static void imx6ul_adc_update_irq(IMX6ULADCState *s)
++{
++    qemu_set_irq(s->irq,
++                 (s->regs[HC0] & HC_AIEN) && (s->regs[HS] & HS_COCO0));
++}
++
++static uint32_t imx6ul_adc_sample(IMX6ULADCState *s)
++{
++    unsigned channel = s->regs[HC0] & HC_ADCH;
++    uint32_t value = 0;
++
++    if (channel < IMX6UL_ADC_NUM_INPUTS) {
++        value = MIN(s->ain[channel], 4095);
++    } else if (channel == CHANNEL_TEMPERATURE) {
++        value = TEMPERATURE_SAMPLE;
++    }
++
++    switch (CFG_MODE(s->regs[CFG])) {
++    case 0:
++        return value >> 4;
++    case 1:
++        return value >> 2;
++    default:
++        return value;
++    }
++}
++
++static void imx6ul_adc_start(IMX6ULADCState *s, int64_t delay)
++{
++    timer_mod(&s->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + delay);
++}
++
++static void imx6ul_adc_done(void *opaque)
++{
++    IMX6ULADCState *s = opaque;
++
++    if (s->regs[GC] & GC_CAL) {
++        s->regs[GC] &= ~GC_CAL;
++    } else {
++        s->regs[R0] = imx6ul_adc_sample(s);
++        if (s->regs[GC] & GC_ADCO) {
++            imx6ul_adc_start(s, CONTINUOUS_NS);
++        }
++    }
++    s->regs[HS] |= HS_COCO0;
++    imx6ul_adc_update_irq(s);
++}
++
++static uint64_t imx6ul_adc_read(void *opaque, hwaddr offset, unsigned size)
++{
++    IMX6ULADCState *s = opaque;
++    unsigned reg = offset / 4;
++    uint32_t value;
++
++    if (reg >= IMX6UL_ADC_NUM_REGS) {
++        qemu_log_mask(LOG_GUEST_ERROR, "%s: bad offset 0x%" HWADDR_PRIx "\n",
++                      __func__, offset);
++        return 0;
++    }
++
++    value = s->regs[reg];
++    if (reg == R0) {
++        s->regs[HS] &= ~HS_COCO0;
++        imx6ul_adc_update_irq(s);
++    }
++    return value;
++}
++
++static void imx6ul_adc_write(void *opaque, hwaddr offset, uint64_t value,
++                             unsigned size)
++{
++    IMX6ULADCState *s = opaque;
++    unsigned reg = offset / 4;
++
++    switch (reg) {
++    case HC0:
++        s->regs[HC0] = value;
++        s->regs[HS] &= ~HS_COCO0;
++        timer_del(&s->timer);
++        if ((value & HC_ADCH) != HC_ADCH && !(s->regs[CFG] & CFG_ADTRG)) {
++            imx6ul_adc_start(s, CONVERSION_NS);
++        }
++        break;
++    case GC:
++        s->regs[GC] = value;
++        if (value & GC_CAL) {
++            s->regs[HS] &= ~HS_COCO0;
++            imx6ul_adc_start(s, CONVERSION_NS);
++        }
++        break;
++    case HC1:
++    case CFG:
++    case CV:
++    case OFS:
++    case CAL:
++        s->regs[reg] = value;
++        break;
++    case GS:
++        /* Write one to clear */
++        s->regs[GS] &= ~value;
++        break;
++    default:
++        qemu_log_mask(LOG_GUEST_ERROR, "%s: bad offset 0x%" HWADDR_PRIx "\n",
++                      __func__, offset);
++        return;
++    }
++    imx6ul_adc_update_irq(s);
++}
++
++static const MemoryRegionOps imx6ul_adc_ops = {
++    .read = imx6ul_adc_read,
++    .write = imx6ul_adc_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
++};
++
++static void imx6ul_adc_reset(DeviceState *dev)
++{
++    IMX6ULADCState *s = IMX6UL_ADC(dev);
++
++    timer_del(&s->timer);
++    memset(s->regs, 0, sizeof(s->regs));
++    s->regs[HC0] = HC_ADCH;
++    s->regs[HC1] = HC_ADCH;
++    s->regs[CFG] = 0x200;
++    imx6ul_adc_update_irq(s);
++}
++
++static void imx6ul_adc_init(Object *obj)
++{
++    IMX6ULADCState *s = IMX6UL_ADC(obj);
++    int i;
++
++    memory_region_init_io(&s->iomem, obj, &imx6ul_adc_ops, s, TYPE_IMX6UL_ADC,
++                          0x4000);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
++    timer_init_ns(&s->timer, QEMU_CLOCK_VIRTUAL, imx6ul_adc_done, s);
++
++    for (i = 0; i < IMX6UL_ADC_NUM_INPUTS; i++) {
++        g_autofree char *name = g_strdup_printf("ain%d", i);
++
++        object_property_add_uint16_ptr(obj, name, &s->ain[i],
++                                       OBJ_PROP_FLAG_READWRITE);
++    }
++}
++
++static void imx6ul_adc_class_init(ObjectClass *klass, const void *data)
++{
++    device_class_set_legacy_reset(DEVICE_CLASS(klass), imx6ul_adc_reset);
++}
++
++static const TypeInfo imx6ul_adc_info = {
++    .name = TYPE_IMX6UL_ADC,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(IMX6ULADCState),
++    .instance_init = imx6ul_adc_init,
++    .class_init = imx6ul_adc_class_init,
++};
++
++static void imx6ul_adc_register_types(void)
++{
++    type_register_static(&imx6ul_adc_info);
++}
++
++type_init(imx6ul_adc_register_types)
+--- a/hw/adc/meson.build
++++ b/hw/adc/meson.build
+@@ -2,3 +2,4 @@
+ system_ss.add(when: 'CONFIG_ASPEED_SOC', if_true: files('aspeed_adc.c'))
+ system_ss.add(when: 'CONFIG_NPCM7XX', if_true: files('npcm7xx_adc.c'))
+ system_ss.add(when: 'CONFIG_ZYNQ', if_true: files('zynq-xadc.c'))
++system_ss.add(when: 'CONFIG_IMX6UL_ADC', if_true: files('imx6ul_adc.c'))
+--- a/hw/arm/Kconfig
++++ b/hw/arm/Kconfig
+@@ -668,10 +668,13 @@
+     imply I2C_DEVICES
+     select A15MPCORE
+     select IMX
++    select IMX6UL_ADC
+     select IMX6UL_LCDIF
++    select CAN_FLEXCAN
+     select IMX_FEC
+     select IMX_I2C
+     select IMX_USBPHY
++    select SSI_M25P80
+     select WDT_IMX2
+     select SDHCI
+     select USB_CHIPIDEA
+--- a/hw/arm/fsl-imx6ul.c
++++ b/hw/arm/fsl-imx6ul.c
+@@ -143,6 +143,22 @@
+     object_initialize_child(obj, "lcdif", &s->lcdif, TYPE_IMX6UL_LCDIF);
+ 
+     /*
++     * ADCs
++     */
++    for (i = 0; i < FSL_IMX6UL_NUM_ADCS; i++) {
++        snprintf(name, NAME_SIZE, "adc%d", i + 1);
++        object_initialize_child(obj, name, &s->adc[i], TYPE_IMX6UL_ADC);
++    }
++
++    /*
++     * CANs
++     */
++    for (i = 0; i < FSL_IMX6UL_NUM_CANS; i++) {
++        snprintf(name, NAME_SIZE, "flexcan%d", i + 1);
++        object_initialize_child(obj, name, &s->flexcan[i], TYPE_CAN_FLEXCAN2);
++    }
++
++    /*
+      * SDHCIs
+      */
+     for (i = 0; i < FSL_IMX6UL_NUM_USDHCS; i++) {
+@@ -634,9 +650,20 @@
+             FSL_IMX6UL_CAN2_ADDR,
+         };
+ 
+-        snprintf(name, NAME_SIZE, "can%d", i);
+-        create_unimplemented_device(name, FSL_IMX6UL_CANn_ADDR[i],
+-                                    FSL_IMX6UL_CANn_SIZE);
++        static const int FSL_IMX6UL_CANn_IRQ[FSL_IMX6UL_NUM_CANS] = {
++            FSL_IMX6UL_CAN1_IRQ,
++            FSL_IMX6UL_CAN2_IRQ,
++        };
++
++        object_property_set_link(OBJECT(&s->flexcan[i]), "clock-control-module",
++                                 OBJECT(&s->ccm), &error_abort);
++        object_property_set_link(OBJECT(&s->flexcan[i]), "canbus",
++                                 OBJECT(s->canbus), &error_abort);
++        sysbus_realize(SYS_BUS_DEVICE(&s->flexcan[i]), &error_abort);
++        sysbus_mmio_map(SYS_BUS_DEVICE(&s->flexcan[i]), 0,
++                        FSL_IMX6UL_CANn_ADDR[i]);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&s->flexcan[i]), 0,
++                           qdev_get_gpio_in(gic, FSL_IMX6UL_CANn_IRQ[i]));
+     }
+ 
+     /*
+@@ -654,9 +681,15 @@
+             FSL_IMX6UL_ADC2_ADDR,
+         };
+ 
+-        snprintf(name, NAME_SIZE, "adc%d", i);
+-        create_unimplemented_device(name, FSL_IMX6UL_ADCn_ADDR[i],
+-                                    FSL_IMX6UL_ADCn_SIZE);
++        static const int FSL_IMX6UL_ADCn_IRQ[FSL_IMX6UL_NUM_ADCS] = {
++            FSL_IMX6UL_ADC1_IRQ,
++            FSL_IMX6UL_ADC2_IRQ,
++        };
++
++        sysbus_realize(SYS_BUS_DEVICE(&s->adc[i]), &error_abort);
++        sysbus_mmio_map(SYS_BUS_DEVICE(&s->adc[i]), 0, FSL_IMX6UL_ADCn_ADDR[i]);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&s->adc[i]), 0,
++                           qdev_get_gpio_in(gic, FSL_IMX6UL_ADCn_IRQ[i]));
+     }
+ 
+     /*
+@@ -715,6 +748,8 @@
+ }
+ 
+ static const Property fsl_imx6ul_properties[] = {
++    DEFINE_PROP_LINK("canbus", FslIMX6ULState, canbus, TYPE_CAN_BUS,
++                     CanBusState *),
+     DEFINE_PROP_UINT32("fec1-phy-num", FslIMX6ULState, phy_num[0], 0),
+     DEFINE_PROP_UINT32("fec2-phy-num", FslIMX6ULState, phy_num[1], 1),
+     DEFINE_PROP_BOOL("fec1-phy-connected", FslIMX6ULState, phy_connected[0],
+--- a/hw/arm/mcimx6ul-evk.c
++++ b/hw/arm/mcimx6ul-evk.c
+@@ -17,6 +17,8 @@
+ #include "hw/arm/machines-qom.h"
+ #include "hw/core/boards.h"
+ #include "hw/core/qdev-properties.h"
++#include "hw/ssi/ssi.h"
++#include "system/blockdev.h"
+ #include "qemu/error-report.h"
+ #include "system/qtest.h"
+ 
+@@ -38,6 +40,9 @@
+ {
+     static struct arm_boot_info boot_info;
+     FslIMX6ULState *s;
++    Object *canbus;
++    DeviceState *flash;
++    DriveInfo *flash_drive;
+     int i;
+ 
+     if (machine->ram_size > FSL_IMX6UL_MMDC_SIZE) {
+@@ -59,6 +64,11 @@
+     object_property_set_uint(OBJECT(s), "fec2-phy-num", 1, &error_fatal);
+     object_property_set_bool(OBJECT(s), "fec1-phy-connected", false,
+                              &error_fatal);
++    /* Both controllers are on one bus. */
++    canbus = object_new(TYPE_CAN_BUS);
++    object_property_add_child(OBJECT(machine), "canbus", canbus);
++    object_unref(canbus);
++    object_property_set_link(OBJECT(s), "canbus", canbus, &error_fatal);
+     qdev_realize(DEVICE(s), NULL, &error_fatal);
+ 
+     memory_region_add_subregion(get_system_memory(), FSL_IMX6UL_MMDC_ADDR,
+@@ -86,6 +96,18 @@
+         qdev_realize_and_unref(carddev, bus, &error_fatal);
+     }
+ 
++    /* An SPI EEPROM on ECSPI3, chip select on GPIO1_IO20 */
++    flash = qdev_new("at25128a-nonjedec");
++    flash_drive = drive_get(IF_MTD, 0, 0);
++    if (flash_drive) {
++        qdev_prop_set_drive_err(flash, "drive",
++                                blk_by_legacy_dinfo(flash_drive), &error_fatal);
++    }
++    qdev_realize_and_unref(flash, qdev_get_child_bus(DEVICE(&s->spi[2]), "spi"),
++                           &error_fatal);
++    qdev_connect_gpio_out(DEVICE(&s->gpio[0]), 20,
++                          qdev_get_gpio_in_named(flash, SSI_GPIO_CS, 0));
++
+     if (!qtest_enabled()) {
+         arm_load_kernel(&s->cpu, machine, &boot_info);
+     }
+--- a/hw/input/Kconfig
++++ b/hw/input/Kconfig
+@@ -33,3 +33,8 @@
+ 
+ config LASIPS2
+     select PS2
++
++config GT911
++    bool
++    default y if I2C_DEVICES
++    depends on I2C
+--- a/hw/input/gt911.c
++++ b/hw/input/gt911.c
+@@ -0,0 +1,157 @@
++/*
++ * Goodix GT911 touch controller: the registers a driver reads and the touch
++ * buffer. The property "touch" puts contacts into the buffer. The interrupt
++ * line is not modelled: drive the GPIO through qtest.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "qemu/osdep.h"
++#include "hw/i2c/i2c.h"
++#include "qapi/error.h"
++#include "qemu/bswap.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "qom/object.h"
++
++#define TYPE_GT911 "gt911"
++OBJECT_DECLARE_SIMPLE_TYPE(GT911State, GT911)
++
++#define REG_BASE        0x8000
++#define REG_CONFIG      0x8047
++#define REG_ID          0x8140
++#define REG_STATUS      0x814e
++#define REG_POINTS      0x814f
++#define NUM_REGS        0x200
++
++#define MAX_CONTACTS    5
++#define POINT_SIZE      8
++#define STATUS_READY    0x80
++
++struct GT911State {
++    I2CSlave parent_obj;
++
++    uint8_t regs[NUM_REGS];
++    uint16_t pointer;
++    int address_bytes;
++};
++
++static uint8_t *gt911_reg(GT911State *s, uint16_t address)
++{
++    if (address < REG_BASE || address - REG_BASE >= NUM_REGS) {
++        return NULL;
++    }
++    return &s->regs[address - REG_BASE];
++}
++
++static int gt911_event(I2CSlave *i2c, enum i2c_event event)
++{
++    GT911State *s = GT911(i2c);
++
++    if (event == I2C_START_SEND) {
++        s->address_bytes = 0;
++    }
++    return 0;
++}
++
++static int gt911_send(I2CSlave *i2c, uint8_t data)
++{
++    GT911State *s = GT911(i2c);
++    uint8_t *reg;
++
++    if (s->address_bytes < 2) {
++        s->pointer = s->pointer << 8 | data;
++        s->address_bytes++;
++        return 0;
++    }
++    reg = gt911_reg(s, s->pointer++);
++    if (reg) {
++        *reg = data;
++    }
++    return 0;
++}
++
++static uint8_t gt911_recv(I2CSlave *i2c)
++{
++    GT911State *s = GT911(i2c);
++    uint8_t *reg = gt911_reg(s, s->pointer++);
++
++    return reg ? *reg : 0;
++}
++
++/* "id:x:y[,id:x:y...]", or "" when the last finger was lifted */
++static void gt911_set_touch(Object *obj, const char *value, Error **errp)
++{
++    GT911State *s = GT911(obj);
++    g_auto(GStrv) contacts = g_strsplit(value, ",", -1);
++    uint8_t points[MAX_CONTACTS * POINT_SIZE] = { 0 };
++    int n;
++
++    for (n = 0; contacts[n]; n++) {
++        uint8_t *point = &points[n * POINT_SIZE];
++        unsigned id, x, y;
++        char end;
++
++        if (n == MAX_CONTACTS ||
++            sscanf(contacts[n], "%u:%u:%u%c", &id, &x, &y, &end) != 3 ||
++            id > 15 || x > UINT16_MAX || y > UINT16_MAX) {
++            error_setg(errp, "bad touch '%s'", value);
++            return;
++        }
++        point[0] = id;
++        stw_le_p(point + 1, x);
++        stw_le_p(point + 3, y);
++        stw_le_p(point + 5, 32);
++    }
++
++    if (*gt911_reg(s, REG_STATUS) & STATUS_READY) {
++        qemu_log_mask(LOG_GUEST_ERROR,
++                      "gt911: touch dropped, the status was not cleared\n");
++        return;
++    }
++    memcpy(gt911_reg(s, REG_POINTS), points, sizeof(points));
++    *gt911_reg(s, REG_STATUS) = STATUS_READY | n;
++}
++
++static void gt911_reset(DeviceState *dev)
++{
++    GT911State *s = GT911(dev);
++
++    memset(s->regs, 0, sizeof(s->regs));
++    stw_le_p(gt911_reg(s, REG_CONFIG + 1), 800);
++    stw_le_p(gt911_reg(s, REG_CONFIG + 3), 480);
++    *gt911_reg(s, REG_CONFIG + 5) = MAX_CONTACTS;
++    /* The interrupt fires on the falling edge. */
++    *gt911_reg(s, REG_CONFIG + 6) = 1;
++    memcpy(gt911_reg(s, REG_ID), "911", 4);
++}
++
++static void gt911_init(Object *obj)
++{
++    object_property_add_str(obj, "touch", NULL, gt911_set_touch);
++}
++
++static void gt911_class_init(ObjectClass *klass, const void *data)
++{
++    I2CSlaveClass *k = I2C_SLAVE_CLASS(klass);
++
++    k->event = gt911_event;
++    k->send = gt911_send;
++    k->recv = gt911_recv;
++    device_class_set_legacy_reset(DEVICE_CLASS(klass), gt911_reset);
++}
++
++static const TypeInfo gt911_info = {
++    .name = TYPE_GT911,
++    .parent = TYPE_I2C_SLAVE,
++    .instance_size = sizeof(GT911State),
++    .instance_init = gt911_init,
++    .class_init = gt911_class_init,
++};
++
++static void gt911_register_types(void)
++{
++    type_register_static(&gt911_info);
++}
++
++type_init(gt911_register_types)
+--- a/hw/input/meson.build
++++ b/hw/input/meson.build
+@@ -10,3 +10,4 @@
+ system_ss.add(when: 'CONFIG_VIRTIO_INPUT_HOST', if_true: files('virtio-input-host.c'))
+ 
+ system_ss.add(when: 'CONFIG_LASIPS2', if_true: files('lasips2.c'))
++system_ss.add(when: 'CONFIG_GT911', if_true: files('gt911.c'))
+--- a/include/hw/adc/imx6ul_adc.h
++++ b/include/hw/adc/imx6ul_adc.h
+@@ -0,0 +1,31 @@
++/*
++ * i.MX6UL ADC
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef IMX6UL_ADC_H
++#define IMX6UL_ADC_H
++
++#include "hw/core/sysbus.h"
++#include "qemu/timer.h"
++#include "qom/object.h"
++
++#define TYPE_IMX6UL_ADC "imx6ul.adc"
++OBJECT_DECLARE_SIMPLE_TYPE(IMX6ULADCState, IMX6UL_ADC)
++
++#define IMX6UL_ADC_NUM_INPUTS 10
++#define IMX6UL_ADC_NUM_REGS   11
++
++struct IMX6ULADCState {
++    SysBusDevice parent_obj;
++
++    MemoryRegion iomem;
++    qemu_irq irq;
++    QEMUTimer timer;
++    uint32_t regs[IMX6UL_ADC_NUM_REGS];
++    /* What is on the inputs, in 12-bit counts */
++    uint16_t ain[IMX6UL_ADC_NUM_INPUTS];
++};
++
++#endif
+--- a/include/hw/arm/fsl-imx6ul.h
++++ b/include/hw/arm/fsl-imx6ul.h
+@@ -34,6 +34,9 @@
+ #include "hw/usb/chipidea.h"
+ #include "hw/usb/imx-usb-phy.h"
+ #include "hw/display/imx6ul_lcdif.h"
++#include "hw/adc/imx6ul_adc.h"
++#include "hw/net/flexcan.h"
++#include "net/can_emu.h"
+ #include "system/memory.h"
+ #include "target/arm/cpu.h"
+ #include "qom/object.h"
+@@ -86,6 +89,9 @@
+     IMXUSBPHYState     usbphy[FSL_IMX6UL_NUM_USB_PHYS];
+     ChipideaState      usb[FSL_IMX6UL_NUM_USBS];
+     IMX6ULLCDIFState   lcdif;
++    IMX6ULADCState     adc[FSL_IMX6UL_NUM_ADCS];
++    FlexcanState       flexcan[FSL_IMX6UL_NUM_CANS];
++    CanBusState        *canbus;
+     MemoryRegion       rom;
+     MemoryRegion       caam;
+     MemoryRegion       ocram;
