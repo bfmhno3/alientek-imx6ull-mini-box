@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with ADC1 channel 1 on P4 pin 7 (GPIO1_IO01) */
+
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): enable &adc1, tell it which regulator is its reference voltage, and
+ * give it a pinctrl group in &iomuxc for the pad of channel 1. The pad's reset
+ * value is not suitable for an analog input: see the note on the external
+ * signals in the ADC chapter of the reference manual.
+ */

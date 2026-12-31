@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with ADC1 channel 1 on P4 pin 7 (GPIO1_IO01) */
+
+#include "imx6ull-alientek-mini.dts"
+
+&adc1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_adc1>;
+	vref-supply = <&reg_3v3>;
+	status = "okay";
+};
+
+&iomuxc {
+	/* No keeper and no pull: they would drive the input being measured */
+	pinctrl_adc1: adc1grp {
+		fsl,pins = <
+			MX6UL_PAD_GPIO1_IO01__GPIO1_IO01	0x000000b0
+		>;
+	};
+};
