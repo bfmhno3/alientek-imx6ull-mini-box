@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with the touch panel's GT911 on I2C2 */
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): enable &i2c2 with a pinctrl group for its two pads, and describe the
+ * touch controller below it at address 0x5d: compatible, interrupt-parent and
+ * interrupts, irq-gpios, reset-gpios and the pinctrl of both lines (one of them
+ * is in &iomuxc_snvs). See
+ * Documentation/devicetree/bindings/input/touchscreen/goodix.yaml.
+ */

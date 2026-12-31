@@ -1,0 +1,1 @@
+-device gt911,id=touch,bus=i2c-bus.1,address=0x5d
