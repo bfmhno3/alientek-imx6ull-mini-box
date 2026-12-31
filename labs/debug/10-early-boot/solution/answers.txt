@@ -1,0 +1,8 @@
+# the function that the broken board never leaves
+hang_function: calibrate_delay
+# the label, in the device tree, of the device that has to be there for the
+# kernel to leave it
+missing_device: gpt1
+# the name under /dev that the port on the USB_TTL connector gets on the broken
+# board
+console_name: ttymxc1

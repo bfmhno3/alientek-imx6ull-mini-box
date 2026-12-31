@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board as it should be: nothing to add to its device tree. */
+#include "imx6ull-alientek-mini.dts"

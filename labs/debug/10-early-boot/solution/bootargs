@@ -1,0 +1,1 @@
+earlycon=ec_imx6q,0x02020000 keep_bootcon

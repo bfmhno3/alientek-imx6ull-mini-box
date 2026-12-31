@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/*
+ * The board with three mistakes: booted with the usual command line, not a
+ * single character comes out of the serial port.
+ */
+#include "imx6ull-alientek-mini.dts"
+
+/* TODO(lab): find the three mistakes below and undo each of them */
+/ {
+	aliases {
+		serial0 = &uart2;
+		serial1 = &uart1;
+	};
+
+	chosen {
+		/delete-property/ stdout-path;
+	};
+};
+
+&gpt1 {
+	status = "disabled";
+};
