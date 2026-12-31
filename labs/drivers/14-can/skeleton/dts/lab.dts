@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with its CAN port: FlexCAN1 and the TJA1050 transceiver */
+
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): enable &can1 and give it a pinctrl group in &iomuxc for the two
+ * pads the transceiver is wired to. The schematic notes in docs/ name the pads,
+ * imx6ul-pinfunc.h names their FlexCAN functions.
+ */
