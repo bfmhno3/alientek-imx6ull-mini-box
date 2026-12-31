@@ -1,0 +1,17 @@
+# For each operation: the checker that reports its bug and the function with the
+# mistake. The checker is one of KASAN, UBSAN, kmemleak, lockdep,
+# DEBUG_ATOMIC_SLEEP, or none if no checker of this kernel sees it.
+heap-oob_tool: KASAN
+heap-oob_function: zoo_heap_oob
+uaf_tool: KASAN
+uaf_function: zoo_uaf
+stack-oob_tool: UBSAN
+stack-oob_function: zoo_stack_oob
+leak_tool: kmemleak
+leak_function: zoo_build_enclosure
+abba_tool: lockdep
+abba_function: zoo_clean
+atomic_tool: DEBUG_ATOMIC_SLEEP
+atomic_function: zoo_atomic
+uninit_tool: none
+uninit_function: zoo_uninit

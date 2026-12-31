@@ -1,0 +1,19 @@
+# For each operation: the checker that reports its bug and the function with the
+# mistake. The checker is one of KASAN, UBSAN, kmemleak, lockdep,
+# DEBUG_ATOMIC_SLEEP, or none if no checker of this kernel sees it.
+#
+# TODO(lab): put each answer after its colon.
+heap-oob_tool:
+heap-oob_function:
+uaf_tool:
+uaf_function:
+stack-oob_tool:
+stack-oob_function:
+leak_tool:
+leak_function:
+abba_tool:
+abba_function:
+atomic_tool:
+atomic_function:
+uninit_tool:
+uninit_function:
