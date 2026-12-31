@@ -31,7 +31,7 @@ run lab variant="work" *args: (build lab variant)
 
 # Drive an input of the QEMU that `run` started: pin 01-x 1 18 0 pulls GPIO1_IO18 low
 pin lab bank io level variant="work":
-    timeout 1 bash -c 'echo "set_irq_in /machine/soc/gpio$(({{ bank }} - 1)) unnamed-gpio-in {{ io }} {{ level }}" >"$1"' _ {{ quote(lab / variant / "build/qtest.in") }} \
+    timeout 1 bash -c 'test -p "$1" && echo "set_irq_in /machine/soc/gpio$(({{ bank }} - 1)) unnamed-gpio-in {{ io }} {{ level }}" >"$1"' _ {{ quote(lab / variant / "build/qtest.in") }} \
         || { echo "error: is QEMU running? just drivers run {{ lab }} {{ variant }}" >&2; exit 1; }
 
 # Debug what `run <lab> <variant> -S -s` started in another terminal
