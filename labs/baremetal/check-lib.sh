@@ -3,6 +3,9 @@
 # Helpers shared by the lab check scripts. Source this file, call report for each
 # requirement and finish with: exit "$status"
 status=0
+# Without this, the last command of a pipeline runs in a subshell, and a
+# `... | expect` that fails would not reach $status.
+shopt -s lastpipe
 
 # report ok|fail <requirement>
 report() {
