@@ -538,6 +538,28 @@
  
  system_ss.add(when: 'CONFIG_LASIPS2', if_true: files('lasips2.c'))
 +system_ss.add(when: 'CONFIG_GT911', if_true: files('gt911.c'))
+--- a/hw/net/can/flexcan.c
++++ b/hw/net/can/flexcan.c
+@@ -265,6 +265,8 @@
+ static enum FlexcanRx flexcan_mb_rx(FlexcanState *s,
+                                     const qemu_can_frame *frame);
+ static void flexcan_mb_unlock(FlexcanState *s);
++static ssize_t flexcan_receive(CanBusClientState *client,
++                               const qemu_can_frame *frames, size_t frames_cnt);
+ 
+ /* ========== Mailbox Utils ========== */
+ 
+@@ -682,8 +684,8 @@
+     }
+ 
+     if (!(s->regs.mcr & FLEXCAN_MCR_SRX_DIS)) {
+-        /* self-reception */
+-        flexcan_mb_rx(s, &frame);
++        /* self-reception, through the RX FIFO when that is enabled */
++        flexcan_receive(&s->bus_client, &frame, 1);
+     }
+     if (!(s->regs.ctrl & FLEXCAN_CTRL_LPB)) {
+         /* send to bus if not in loopback mode */
 --- a/hw/watchdog/wdt_imx2.c
 +++ b/hw/watchdog/wdt_imx2.c
 @@ -156,18 +156,18 @@

@@ -20,7 +20,7 @@
           # The i.MX6UL board of QEMU, with memory behind the registers it does not
           # model, which mainline U-Boot needs, and models of the ADC, the CAN
           # controllers, an SPI EEPROM and a touch controller for the driver labs, and
-          # a fix for the watchdog control register.
+          # fixes for the watchdog control register and FlexCAN self-reception.
           qemu-imx6ull =
             (pkgs.qemu.override {
               minimal = true;
