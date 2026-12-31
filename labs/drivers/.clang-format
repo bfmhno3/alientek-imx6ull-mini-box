@@ -6,3 +6,9 @@ Cpp11BracedListStyle: false
 BreakBeforeBraces: Custom
 BraceWrapping:
   AfterFunction: true
+# clang-format cannot know which macros are loops.
+ForEachMacros:
+  - iio_for_each_active_channel
+  - rq_for_each_segment
+  - xa_for_each_range
+SpaceBeforeParens: ControlStatementsExceptControlMacros
