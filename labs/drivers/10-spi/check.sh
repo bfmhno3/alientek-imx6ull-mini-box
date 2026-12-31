@@ -19,7 +19,7 @@ head -c 1000 "$tmp/seq" >"$tmp/pattern"
 sum=$(md5sum <"$tmp/pattern")
 
 boot -drive "if=mtd,format=raw,file=$image" \
-    -trace m25p80_command_decoded -trace m25p80_page_program
+    -trace m25p80_command_decoded -trace m25p80_page_program -trace m25p80_select
 
 nvmem=/sys/bus/nvmem/devices/mini-eeprom/nvmem
 
@@ -49,15 +49,21 @@ read -r programs bytes unlatched crossed unpolled <<<"$(awk '
         if (last == "0x2" && command != "0x5")
             unpolled++
         last = command
-        if (command == "0x6")
+        if (command == "0x6") {
             latched = 1
+            released = 0
+        }
         if (command == "0x2") {
             programs++
-            if (!latched)
+            # WREN takes effect when the chip is deselected.
+            if (!latched || !released)
                 unlatched++
             latched = 0
             page = -1
         }
+    }
+    /^m25p80_select .* deselect$/ {
+        released = 1
     }
     /^m25p80_page_program / {
         split($(NF - 1), field, "=")
@@ -77,7 +83,7 @@ read -r programs bytes unlatched crossed unpolled <<<"$(awk '
 ((programs == 17 && bytes == 1000)) && result=ok || result=fail
 report "$result" "the write takes 17 page programs (got $programs with $bytes bytes)"
 ((programs > 0 && unlatched == 0)) && result=ok || result=fail
-report "$result" "every page program follows a WREN"
+report "$result" "every page program follows a WREN that had its own chip select cycle"
 ((programs > 0 && crossed == 0)) && result=ok || result=fail
 report "$result" "every page program stays within one 64-byte page"
 ((programs > 0 && unpolled == 0)) && result=ok || result=fail
