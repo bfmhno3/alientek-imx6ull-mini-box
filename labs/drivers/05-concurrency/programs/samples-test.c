@@ -110,6 +110,13 @@ static void slow(void)
 	setitimer(ITIMER_REAL, &in_200ms, NULL);
 	n = read(fd, batch, sizeof(batch));
 	check(n == -1 && errno == EINTR, "a signal interrupts a blocked read");
+
+	/* What one session leaves behind must not reach the next one. */
+	idle = readable(fd, 10000);
+	close(fd);
+	fd = open_samples(O_NONBLOCK);
+	check(idle && read(fd, batch, sizeof(batch)) == -1 && errno == EAGAIN,
+	      "a new first open sees no records from before");
 	close(fd);
 }
 

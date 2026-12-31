@@ -25,6 +25,7 @@ poll wakes up when data arrives
 O_NONBLOCK gives EAGAIN once the records are used up
 a blocked read is woken by new records
 a signal interrupts a blocked read
+a new first open sees no records from before
 END
 
 sh_cmd 'rmmod samples; insmod /modules/samples.ko' >/dev/null
