@@ -7,6 +7,9 @@ parm = "parm"
 tio = "tio"
 tre = "tre"
 
+[default.extend-identifiers]
+FRAM = "FRAM"
+
 [files]
 extend-exclude = [
   "CHANGELOG.md",
