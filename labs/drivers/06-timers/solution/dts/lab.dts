@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with the LED handed to the driver of this lab */
+
+#include "imx6ull-alientek-mini.dts"
+
+/ {
+	/* One owner for the pad: the node for leds-gpio goes. */
+	/delete-node/ leds;
+
+	mini-breathe {
+		compatible = "alientek,mini-breathe";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_leds>;
+		led-gpios = <&gpio1 3 GPIO_ACTIVE_LOW>;
+	};
+};

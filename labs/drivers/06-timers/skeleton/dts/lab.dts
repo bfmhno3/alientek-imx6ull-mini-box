@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with the LED handed to the driver of this lab */
+
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): delete the leds node of the board, and describe the LED for your
+ * driver: a node with compatible "alientek,mini-breathe", its GPIO and its
+ * pinctrl state. The pin group (pinctrl_leds) is already there.
+ */
