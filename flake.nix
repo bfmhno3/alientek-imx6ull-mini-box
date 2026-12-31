@@ -19,7 +19,8 @@
           cross = pkgs.pkgsCross.armv7l-hf-multiplatform;
           # The i.MX6UL board of QEMU, with memory behind the registers it does not
           # model, which mainline U-Boot needs, and models of the ADC, the CAN
-          # controllers, an SPI EEPROM and a touch controller for the driver labs.
+          # controllers, an SPI EEPROM and a touch controller for the driver labs, and
+          # a fix for the watchdog control register.
           qemu-imx6ull =
             (pkgs.qemu.override {
               minimal = true;
