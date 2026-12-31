@@ -86,7 +86,7 @@ just drivers start 07-pwm-beeper
 just drivers check 07-pwm-beeper
 ```
 
-脚本通过 sysfs 设置 PWM，从写入的寄存器值反算周期和占空比，再检查蜂鸣器引脚的电平。
+脚本通过 sysfs 设置 PWM，从写入的寄存器值反算周期和占空比（其中有一个 1 µs 的周期，`PWMPR` 差一两个计数就看得出来），再检查蜂鸣器引脚的电平。
 
 检查脚本看不出这些：
 
@@ -107,7 +107,7 @@ insmod /modules/beeper.ko
 beep 200
 ```
 
-- PWM1 的输出在原理图上是 `BLT_PWM`，接 RGB LCD 接口 J1 的第 34 脚，即屏幕背光。用示波器或逻辑分析仪在那里量周期和占空比；接着屏幕时改占空比会影响背光。
+- PWM1 的输出在原理图上是 `BLT_PWM`，接 RGB LCD 接口 J1 的第 34 脚（屏幕背光），同一个网络 `GPIO_8` 也引到排针 P4 的第 14 脚。用示波器或逻辑分析仪在 P4 上量周期和占空比；接着屏幕时改占空比会影响背光。
 - 打开输出后读 `enable`、`period`，再 `echo 0 >../unexport`、`echo 0 >../export` 让 `.get_state` 重新读硬件，看读回的值是否一致。这一步 QEMU 做不了。
 - `beep -t 1000 500`：听一下是不是有源蜂鸣器的行为。
 

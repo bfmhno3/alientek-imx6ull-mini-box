@@ -94,6 +94,19 @@ else
     report fail "a period of 20 s is refused and changes nothing"
 fi
 
+# A period of 1 us is only some two dozen counts: PWMPR off by one or two shows.
+sh_cmd "echo 0 >$pwm/duty_cycle; echo 1000 >$pwm/period" >/dev/null
+check "PWMPR is the number of counts minus 2" period_is 1000
+
+pr_writes=$(writes 0x10)
+sh_cmd "[ \$(cat $pwm/enable) = 1 ] && ! echo 10 >$pwm/period 2>/dev/null && echo refused; cat $pwm/period" \
+    >"$tmp/refused"
+if [[ $(<"$tmp/refused") == $'refused\n1000' ]] && (($(writes 0x10) == pr_writes)); then
+    report ok "a period of less than 2 counts is refused and changes nothing"
+else
+    report fail "a period of less than 2 counts is refused and changes nothing"
+fi
+
 cr_writes=$(writes 0x0)
 sh_cmd "echo 0 >$pwm/enable" >/dev/null
 cr=$(last 0x0)
