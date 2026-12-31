@@ -1,0 +1,14 @@
+# Read the mainline source in src/linux-6.18.71 and put each answer after its
+# colon: one function name each, and the driver's name as the kernel spells it.
+#
+# In drivers/net/ethernet/freescale/fec_main.c:
+# the function the network stack calls to transmit a frame
+transmit:
+# the function NAPI calls to poll
+poll:
+# the callback the PHY framework calls when the link changes
+link_callback:
+# the function that attaches the PHY named in the device tree to the interface
+phy_attach:
+# In drivers/net/phy/: the name of the PHY driver for the RTL8201F
+phy_driver:
