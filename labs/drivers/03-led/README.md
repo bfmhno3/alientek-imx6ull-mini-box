@@ -110,7 +110,6 @@ just drivers check 03-led
 
 - LED 到底亮没亮。它只看 GPIO1 的方向和数据寄存器，以及写进 pad 配置寄存器的值；QEMU 没有模拟 IOMUXC，引脚复用和上下拉的电气效果完全没有验证。
 - 真正的挂起和唤醒。检查只用 `pm_test` 走到设备挂起这一步。
-- `brightness_set` 里有没有会睡眠的调用：这块板的 GPIO 不睡眠，调用了 `_cansleep` 版本也可能测不出来。
 - 定时器触发器闪烁的频率是否准确，只要求引脚在翻转。
 
 ## 上板
@@ -139,9 +138,9 @@ echo heartbeat >/sys/class/leds/red:indicator/trigger
 </details>
 
 <details>
-<summary>提示 2：probe 报 pin already requested</summary>
+<summary>提示 2：rmmod 之后、或者保留了原来的 leds 节点，没有任何报错</summary>
 
-原来的 `leds` 节点还在，或者两个节点引用了同一个引脚组并且都有驱动绑定。
+本实验的内核没有编进 `leds-gpio`，原来的 `leds` 节点没有驱动去绑定，引脚也就没人占。换回通用内核，它就会和你的驱动抢这个引脚，后来者 `probe` 报 `pin ... already requested`。所以节点还是要删，检查脚本会查。
 
 </details>
 
