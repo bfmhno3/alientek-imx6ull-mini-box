@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with a temperature sensor on I2C1, P4 pins 43 (SCL) and 42 (SDA) */
+
+#include "imx6ull-alientek-mini.dts"
+
+/*
+ * TODO(lab): enable &i2c1 at 100 kHz, give it a pinctrl group in &iomuxc for its
+ * two pads, and describe the sensor below it: compatible "ti,tmp105", address
+ * 0x48.
+ */

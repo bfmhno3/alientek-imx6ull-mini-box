@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with a temperature sensor on I2C1, P4 pins 43 (SCL) and 42 (SDA) */
+
+#include "imx6ull-alientek-mini.dts"
+
+&i2c1 {
+	clock-frequency = <100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_i2c1>;
+	status = "okay";
+
+	temperature-sensor@48 {
+		compatible = "ti,tmp105";
+		reg = <0x48>;
+	};
+};
+
+&iomuxc {
+	/* SION, open drain; the baseboard has the 4.7 kOhm pull-ups */
+	pinctrl_i2c1: i2c1grp {
+		fsl,pins = <
+			MX6UL_PAD_UART4_TX_DATA__I2C1_SCL	0x4001b8b0
+			MX6UL_PAD_UART4_RX_DATA__I2C1_SDA	0x4001b8b0
+		>;
+	};
+};

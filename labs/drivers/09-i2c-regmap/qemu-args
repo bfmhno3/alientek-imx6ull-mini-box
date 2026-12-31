@@ -1,0 +1,1 @@
+-device tmp105,id=tmp,bus=i2c-bus.0,address=0x48
