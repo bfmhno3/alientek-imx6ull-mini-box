@@ -1,0 +1,28 @@
+# For each of the five oopses: the function it happens in and the line of
+# support/crash.c. If the faulting statement is in an inlined function, name that
+# one.
+#
+# TODO(lab): put each answer after its colon.
+
+# oopsN: what `echo N >/sys/kernel/debug/crash/trigger` does
+oops1_function:
+oops1_line:
+# the member of the structure that was to be written
+oops1_member:
+
+oops2_function:
+oops2_line:
+# the name of the constant, from include/linux/poison.h, behind the fault address
+oops2_poison:
+
+# the function that made the bad call, and the line of the call
+oops3_function:
+oops3_line:
+
+oops4_function:
+oops4_line:
+# the error that the pointer carries, such as EINVAL
+oops4_errno:
+
+oops5_function:
+oops5_line:
