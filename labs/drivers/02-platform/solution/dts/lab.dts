@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* The board with EPIT1 as a counter and a device that uses it */
+#include "imx6ull-alientek-mini.dts"
+
+/ {
+	rate-meter {
+		compatible = "alientek,epit-rate";
+		alientek,counter = <&epit1>;
+	};
+};
+
+/* The SoC's file gives only the registers and the interrupt. */
+&epit1 {
+	compatible = "alientek,epit-counter";
+	clocks = <&clks IMX6UL_CLK_EPIT1>;
+	clock-names = "per";
+};
