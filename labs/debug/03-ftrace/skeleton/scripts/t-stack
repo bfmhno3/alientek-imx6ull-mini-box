@@ -1,0 +1,7 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print the call stack that queues a job of the largest len, with a stacktrace trigger.
+# Submit the jobs yourself: echo <count> >/sys/kernel/debug/jobs/submit
+# Leave tracefs as you found it.
+echo "t-stack: not written yet" >&2

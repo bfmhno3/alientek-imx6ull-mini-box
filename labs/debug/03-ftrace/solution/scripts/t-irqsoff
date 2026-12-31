@@ -1,0 +1,14 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# Print the longest section with interrupts off while jobs run.
+# Tracing every function inside the section would distort it.
+echo 0 >$T/options/function-trace
+echo irqsoff >$T/current_tracer
+echo 0 >$T/tracing_max_latency
+echo 128 >/sys/kernel/debug/jobs/submit
+cat $T/trace
+
+echo nop >$T/current_tracer
+echo 1 >$T/options/function-trace
+echo >$T/trace

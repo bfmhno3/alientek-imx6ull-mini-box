@@ -1,0 +1,12 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# Print the call graph of jobs_process() and of nothing else.
+echo jobs_process >$T/set_graph_function
+echo function_graph >$T/current_tracer
+echo 16 >/sys/kernel/debug/jobs/submit
+cat $T/trace
+
+echo nop >$T/current_tracer
+echo >$T/set_graph_function
+echo >$T/trace

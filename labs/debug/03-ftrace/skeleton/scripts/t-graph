@@ -1,0 +1,7 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print the function_graph of jobs_process() and of nothing else.
+# Submit the jobs yourself: echo <count> >/sys/kernel/debug/jobs/submit
+# Leave tracefs as you found it.
+echo "t-graph: not written yet" >&2

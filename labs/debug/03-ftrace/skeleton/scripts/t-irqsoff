@@ -1,0 +1,7 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print the longest section with interrupts off while jobs run, with the irqsoff tracer.
+# Submit the jobs yourself: echo <count> >/sys/kernel/debug/jobs/submit
+# Leave tracefs as you found it.
+echo "t-irqsoff: not written yet" >&2

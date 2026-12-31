@@ -1,0 +1,11 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# Print the call stack that queues a job of the largest length.
+echo >$T/trace
+echo 'stacktrace:2 if len == 320' >$T/events/jobs/job_queue/trigger
+echo 16 >/sys/kernel/debug/jobs/submit
+cat $T/trace
+
+echo '!stacktrace:2 if len == 320' >$T/events/jobs/job_queue/trigger
+echo >$T/trace

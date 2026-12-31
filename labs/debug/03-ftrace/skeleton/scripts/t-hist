@@ -1,0 +1,7 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# TODO(lab): print the latency from job_start to job_done for each len, with a synthetic event and hist triggers.
+# Submit the jobs yourself: echo <count> >/sys/kernel/debug/jobs/submit
+# Leave tracefs as you found it.
+echo "t-hist: not written yet" >&2

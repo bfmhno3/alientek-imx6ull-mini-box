@@ -1,0 +1,20 @@
+#!/bin/sh
+T=/sys/kernel/tracing
+[ -e $T/trace ] || mount -t tracefs none $T
+# Print the latency from job_start to job_done, summed up by len.
+echo 'job_latency u32 len; u64 lat' >>$T/synthetic_events
+start='hist:keys=id:ts0=common_timestamp.usecs'
+finish='hist:keys=id:lat=common_timestamp.usecs-$ts0:onmatch(jobs.job_start).trace(job_latency,len,$lat)'
+sum='hist:keys=len:vals=lat:sort=len'
+echo "$start" >$T/events/jobs/job_start/trigger
+echo "$finish" >$T/events/jobs/job_done/trigger
+echo "$sum" >$T/events/synthetic/job_latency/trigger
+
+echo 100 >/sys/kernel/debug/jobs/submit
+cat $T/events/synthetic/job_latency/hist
+
+# A trigger or event that another one uses can only go after it.
+echo "!$sum" >$T/events/synthetic/job_latency/trigger
+echo "!$finish" >$T/events/jobs/job_done/trigger
+echo "!$start" >$T/events/jobs/job_start/trigger
+echo '!job_latency u32 len; u64 lat' >>$T/synthetic_events
