@@ -37,9 +37,12 @@ requests() {
 # reads <requirement> <regex> <requests>: one read of temp1_input prints what
 # matches, after that many requests on the line. dd reads once; cat would try a
 # second time after an error and double the requests.
+# The guest's clock around the read is left in $took, in milliseconds.
 reads() {
     local output sent
-    output=$(sh_cmd 'dd if=$h/temp1_input bs=32 count=1 status=none 2>&1')
+    output=$(sh_cmd 'read a rest </proc/uptime; dd if=$h/temp1_input bs=32 count=1 status=none 2>&1; read b rest </proc/uptime; echo "took $a $b"')
+    took=$(awk '$1 == "took" { printf "%d", ($3 - $2) * 1000 }' <<<"$output")
+    output=$(sed '/^took /d' <<<"$output")
     sent=$(requests)
     if [[ $output =~ $2 ]] && ((sent == $3)); then
         report ok "$1"
@@ -111,10 +114,7 @@ slave 27.2 garbage
 reads "noise before the reply is skipped" '^27200$' 1
 
 slave 40.0 silent
-start=$(sh_cmd 'cut -d" " -f1 /proc/uptime')
 reads "no reply gives ETIMEDOUT after one retry" 'timed out' 2
-end=$(sh_cmd 'cut -d" " -f1 /proc/uptime')
-took=$(awk -v a="$start" -v b="$end" 'BEGIN { printf "%d", (b - a) * 1000 }')
 ((took >= 380 && took <= 1200)) && result=ok || result=fail
 report "$result" "the two attempts wait 200 ms each (the read took $took ms)"
 slave 40.0 crc
