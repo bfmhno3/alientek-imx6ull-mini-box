@@ -93,6 +93,7 @@ frames=(
     "extended identifiers arrive unchanged"
     "data lengths 0 to 8 arrive unchanged"
     "nothing else is received"
+    "another socket on the sender sees each frame once"
 )
 
 run 'insmod /modules/flexcan_mini.ko; echo insmod=$?' | expect "the module loads" '^insmod=0$'
@@ -125,6 +126,11 @@ got=$(bitrate_of)
 report "$result" "CTRL follows a change of the bit rate to 125000 bit/s"
 [[ $result == ok ]] || echo "  from CTRL: '$got' bit/s" >&2
 config can0 "bitrate 500000"
+
+# Bit 13 is CLK_SRC: the driver computes the timing from the "per" clock.
+ctrl=$(reg 0x02090004)
+[[ $ctrl =~ ^[0-9]+$ ]] && ((ctrl & 0x2000)) && result=ok || result=fail
+report "$result" "CTRL selects the peripheral clock"
 
 run 'can-test frames can0 can1' 30 >"$tmp/test"
 passes "$tmp/test" "${frames[@]}"

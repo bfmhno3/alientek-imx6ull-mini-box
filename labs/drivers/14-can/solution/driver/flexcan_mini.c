@@ -517,9 +517,12 @@ static int flexcan_mini_close(struct net_device *ndev)
 	napi_disable(&priv->napi);
 	flexcan_mini_irq_disable(priv);
 	free_irq(priv->irq, ndev);
-	flexcan_mini_chip_stop(priv);
-	/* Cancels a pending restart and frees the frame not yet sent. */
+	/*
+	 * Cancels a pending restart, which must not bring the controller back
+	 * up after it has been stopped, and frees the frame not yet sent.
+	 */
 	close_candev(ndev);
+	flexcan_mini_chip_stop(priv);
 	flexcan_mini_clocks_off(priv);
 	return 0;
 }
@@ -583,8 +586,11 @@ static int flexcan_mini_set_mode(struct net_device *ndev, enum can_mode mode)
 	if (mode != CAN_MODE_START)
 		return -EOPNOTSUPP;
 
-	/* The interrupts are off since bus off. */
-	napi_synchronize(&priv->napi);
+	/*
+	 * Bus off left the interrupts off, so there is no poll to wait for.
+	 * napi_synchronize() here would never return if it ran while the
+	 * interface is being closed, with NAPI already disabled.
+	 */
 	ret = flexcan_mini_chip_start(priv);
 	if (ret)
 		return ret;

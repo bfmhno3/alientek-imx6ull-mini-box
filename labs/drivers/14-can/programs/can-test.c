@@ -118,8 +118,11 @@ static struct can_frame make_frame(canid_t id, int len)
 	return frame;
 }
 
-/* Send one frame and see it arrive, once and unchanged. */
-static int passes(int from, int to, canid_t id, int len)
+/*
+ * Send one frame and see it arrive, once and unchanged. @echo, unless negative,
+ * is another socket on the sending interface: it gets the local echo.
+ */
+static int passes(int from, int to, int echo, int *echoed, canid_t id, int len)
 {
 	struct can_frame sent = make_frame(id, len), got;
 
@@ -134,6 +137,9 @@ static int passes(int from, int to, canid_t id, int len)
 		       id, len, got.can_id, got.len, got.data[0], got.data[1]);
 		return 0;
 	}
+	if (echo >= 0 &&
+	    (!receive(echo, &got, TIMEOUT_MS) || !same(&sent, &got)))
+		*echoed = 0;
 	return 1;
 }
 
@@ -149,25 +155,29 @@ static void test_frames(const char *from_name, const char *to_name)
 		CAN_EFF_MASK | CAN_EFF_FLAG,
 	};
 	int from = open_can(from_name), to = open_can(to_name);
-	int ok_std = 1, ok_ext = 1, ok_len = 1;
+	int echo = open_can(from_name);
+	int ok_std = 1, ok_ext = 1, ok_len = 1, echoed = 1;
 	struct can_frame frame;
 	unsigned int i;
 	int len;
 
 	for (i = 0; i < sizeof(ids) / sizeof(ids[0]); i++) {
 		if (ids[i] & CAN_EFF_FLAG)
-			ok_ext &= passes(from, to, ids[i], 8);
+			ok_ext &= passes(from, to, echo, &echoed, ids[i], 8);
 		else
-			ok_std &= passes(from, to, ids[i], 8);
+			ok_std &= passes(from, to, echo, &echoed, ids[i], 8);
 	}
 	for (len = 0; len <= 8; len++) {
-		ok_len &= passes(from, to, 0x456, len);
-		ok_len &= passes(from, to, 0x1abcdef0 | CAN_EFF_FLAG, len);
+		ok_len &= passes(from, to, echo, &echoed, 0x456, len);
+		ok_len &= passes(from, to, echo, &echoed,
+				 0x1abcdef0 | CAN_EFF_FLAG, len);
 	}
 	check(ok_std, "standard identifiers arrive unchanged");
 	check(ok_ext, "extended identifiers arrive unchanged");
 	check(ok_len, "data lengths 0 to 8 arrive unchanged");
 	check(!receive(to, &frame, QUIET_MS), "nothing else is received");
+	check(echoed && !receive(echo, &frame, QUIET_MS),
+	      "another socket on the sender sees each frame once");
 }
 
 static void test_burst(const char *from_name, const char *to_name, uint32_t n)
@@ -246,7 +256,8 @@ static void test_listen(const char *name, const char *other_name)
 	int fd = open_can(name), other = open_can(other_name);
 	struct can_frame frame = make_frame(0x222, 4);
 
-	check(passes(other, fd, 0x111, 8), "a listen-only controller receives");
+	check(passes(other, fd, -1, NULL, 0x111, 8),
+	      "a listen-only controller receives");
 	send_frame(fd, &frame);
 	check(!receive(other, &frame, 2 * QUIET_MS),
 	      "a listen-only controller sends nothing");
