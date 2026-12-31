@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Boot a debug lab in QEMU with the console on this terminal. $bootargs is added
-# to the kernel command line, the arguments after the variant go to QEMU.
+# to the kernel command line, the arguments after the variant go to QEMU. With
+# $console_socket set, the console is that socket, for kgdb, and this terminal
+# only shows what comes out of it.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -19,7 +21,12 @@ fi
 extra=()
 [[ ! -f $lab/qemu-args ]] || read -ra extra <"$lab/qemu-args"
 
-exec qemu-system-arm -M mcimx6ul-evk -m 512M -display none -serial mon:stdio \
+console=(-serial mon:stdio)
+[[ -z ${console_socket:-} ]] || console=(-monitor none
+    -chardev "socket,id=con,path=$console_socket,server=on,wait=off,logfile=/dev/stdout"
+    -serial chardev:con)
+
+exec qemu-system-arm -M mcimx6ul-evk -m 512M -display none "${console[@]}" \
     -kernel "$repo/src/build-linux-$flavour/arch/arm/boot/zImage" \
     -dtb "$build/imx6ull-alientek-mini.dtb" -initrd "$build/initramfs.cpio.gz" \
     -append "console=ttymxc0,115200${bootargs:+ $bootargs}" -nic none -accel tcg \

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Given by the lab, run with rdinit=/bin/scene: start the plant, then stop the
+# kernel so that GDB can attach over the console's line. The seed comes from
+# plant_seed= on the kernel's command line.
+/bin/busybox mount -t proc none /proc
+/bin/busybox --install -s /bin
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev
+mount -t debugfs none /sys/kernel/debug
+insmod /modules/plant.ko seed="${plant_seed:-1}"
+# The kernel stops without a word, so say what comes next and let it get out.
+echo "scene: the kernel stops in kgdb now, attach GDB"
+sleep 1
+# g: into the kernel debugger
+echo g >/proc/sysrq-trigger
+exec setsid cttyhack sh
