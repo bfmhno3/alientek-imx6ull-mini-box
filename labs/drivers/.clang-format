@@ -8,7 +8,13 @@ BraceWrapping:
   AfterFunction: true
 # clang-format cannot know which macros are loops.
 ForEachMacros:
+  - hash_for_each_possible
+  - hash_for_each_possible_rcu
+  - hlist_for_each_entry_rcu
   - iio_for_each_active_channel
+  - list_for_each_entry
+  - list_for_each_entry_rcu
+  - list_for_each_entry_safe
   - rq_for_each_segment
   - xa_for_each_range
 SpaceBeforeParens: ControlStatementsExceptControlMacros
