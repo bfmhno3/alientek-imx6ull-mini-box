@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * Use /dev/watchdog0 the way a supervisor would, then stop feeding it: a
- * working driver lets the system reset. Takes about half a minute.
+ * Use /dev/watchdog0 the way a supervisor would, then close it without "V" and
+ * stop feeding it: a working driver lets the system reset. Takes about half a
+ * minute.
  */
 #include <fcntl.h>
 #include <linux/watchdog.h>
@@ -69,7 +70,12 @@ int main(void)
 	if (failed)
 		return 1;
 
+	/*
+	 * Closed without "V", nobody may feed it: not this program, and not the
+	 * kernel on its behalf.
+	 */
 	printf("starving: the reset is due in %d s\n", TIMEOUT);
+	close(fd);
 	for (;;)
 		pause();
 }

@@ -94,6 +94,7 @@ boot -trace imx2_wdt_write
 sh_cmd 'insmod /modules/wdt_mini.ko; echo insmod=$?' |
     expect "wdt_mini loads" '^insmod=0$'
 sh_cmd "cat $dog/identity" | expect "there is a watchdog0 of wdt_mini" '^wdt-mini$'
+sh_cmd "cat $dog/timeout" | expect "the time-out is 60 s by default" '^60$'
 # Kernel messages go to the console again: the pretimeout one arrives shortly
 # before the reset.
 sh_cmd 'dmesg -n 8; wdt-test & :' >/dev/null
@@ -120,7 +121,7 @@ fed for longer than the time-out
 alive after a magic close
 the watchdog can be opened again
 END
-report "$ended" "the starved watchdog resets the board"
+report "$ended" "closed without \"V\" and no longer fed, the watchdog resets the board"
 expect "the pretimeout interrupt is reported first" \
     'watchdog0: pretimeout event' <"$tmp/test"
 wcr_writes >"$tmp/wcr"
