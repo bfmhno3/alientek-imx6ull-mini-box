@@ -1,0 +1,6 @@
+#!/bin/sh
+# Where does the CPU spend its time while scan-test bench runs? QEMU has no
+# cycle counter interrupt, so sample with the cpu-clock event.
+mkdir -p /tmp
+perf record -e cpu-clock -a -g -o /tmp/perf.data -- scan-test bench
+perf report -i /tmp/perf.data --stdio --percent-limit 2

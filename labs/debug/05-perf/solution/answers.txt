@@ -1,0 +1,4 @@
+# Which function of scan.c is responsible for most of the time at first, and
+# which one once that is fixed?
+first_hot: scan_fold
+second_hot: scan_lookup

@@ -1,0 +1,6 @@
+# Which function of scan.c is responsible for most of the time at first, and
+# which one once that is fixed?
+#
+# TODO(lab): put each answer after its colon.
+first_hot:
+second_hot:

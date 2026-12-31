@@ -1,0 +1,4 @@
+#!/bin/sh
+# TODO(lab): record where the CPU is while "scan-test bench" runs, with call
+# chains, and print the report. perf is in /bin; /tmp has to be made first.
+echo "profile: not written yet" >&2
