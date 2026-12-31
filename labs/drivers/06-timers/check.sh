@@ -59,6 +59,10 @@ threads() {
     sh_cmd "echo threads=\$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx breathe)"
 }
 
+result=ok
+! fdtget -p "$dtb" /leds >/dev/null 2>&1 || result=fail
+report "$result" "lab.dts deletes the board's leds node"
+
 boot -msg timestamp=on
 
 sh_cmd 'insmod /modules/breathe.ko; echo insmod=$?' | expect "the module loads" '^insmod=0$'
@@ -67,9 +71,13 @@ sh_cmd 'test -e /sys/bus/platform/drivers/breathe/mini-breathe && echo bound' |
 sh_cmd "cat $dev/period_us $dev/duty $dev/breathe $dev/timeout_ms | tr '\n' ' '" |
     expect "period_us, duty, breathe and timeout_ms start as 1000 50 0 0" '^1000 50 0 0 $'
 
-# About two seconds, timed by the guest's own clock so that the load of the host
-# and the time to start the commands do not matter
-count=$(sh_cmd "read t0 x </proc/uptime; a=\$(cat $dev/cycles 2>/dev/null); sleep 2; b=\$(cat $dev/cycles 2>/dev/null); read t1 x </proc/uptime; t0=\${t0%.*}\${t0#*.}; t1=\${t1%.*}\${t1#*.}; echo per2s=\$(((b - a) * 200 / (t1 - t0)))" 30)
+# per2s: the periods begun in 2 s, about two seconds timed by the guest's own
+# clock so that the load of the host and the time to start the commands do not
+# matter
+per2s() {
+    sh_cmd "read t0 x </proc/uptime; a=\$(cat $dev/cycles 2>/dev/null); sleep 2; b=\$(cat $dev/cycles 2>/dev/null); read t1 x </proc/uptime; t0=\${t0%.*}\${t0#*.}; t1=\${t1%.*}\${t1#*.}; echo per2s=\$(((b - a) * 200 / (t1 - t0)))" 30
+}
+count=$(per2s)
 [[ $count =~ ^per2s=([0-9]+)$ ]] && ((BASH_REMATCH[1] >= 1600 && BASH_REMATCH[1] <= 2400)) &&
     result=ok || result=fail
 report "$result" "cycles grows by about 2000 in 2 s (${count:-no cycles})"
@@ -80,6 +88,10 @@ sh_cmd "echo 100001 >$dev/period_us" | expect "period_us 100001 gives EINVAL" 'I
 
 # A long period, so that the latency of the emulated timer matters little
 sh_cmd "echo 10000 >$dev/period_us; cat $dev/period_us" | expect "period_us can be changed" '^10000$'
+count=$(per2s)
+[[ $count =~ ^per2s=([0-9]+)$ ]] && ((BASH_REMATCH[1] >= 160 && BASH_REMATCH[1] <= 240)) &&
+    result=ok || result=fail
+report "$result" "the PWM then has that period: about 200 cycles in 2 s (${count:-no cycles})"
 duty_check 25
 duty_check 75
 constant_check 0 11
@@ -112,6 +124,10 @@ sh_cmd "echo 0 >$dev/timeout_ms" >/dev/null
 grown 0.5 | expect "writing timeout_ms starts the PWM again" '^grown=[1-9]'
 sh_cmd "echo 1000 >$dev/timeout_ms; echo 0 >$dev/timeout_ms; sleep 2" 30 >/dev/null
 grown 0.5 | expect "timeout_ms 0 cancels a timeout that is under way" '^grown=[1-9]'
+# The second write must replace the deadline of the first.
+sh_cmd "echo 1500 >$dev/timeout_ms; echo 8000 >$dev/timeout_ms; sleep 2.5" 30 >/dev/null
+grown 0.5 | expect "writing timeout_ms again starts the countdown anew" '^grown=[1-9]'
+sh_cmd "echo 0 >$dev/timeout_ms" >/dev/null
 
 # Unload with everything going on; what is left behind would run after it.
 sh_cmd "echo 100 >$dev/duty; echo 1000 >$dev/timeout_ms; echo 1 >$dev/breathe" >/dev/null
