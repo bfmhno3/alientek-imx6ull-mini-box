@@ -35,7 +35,7 @@
 
 ### 模块引用计数
 
-`file_operations.owner = THIS_MODULE` 让每个打开的文件持有模块的引用，`rmmod` 因此被拒绝。少了它，卸载后还开着的文件会跳进已经释放的代码。
+打开字符设备时，内核会给 `cdev.owner` 和 `file_operations.owner` 指向的模块加引用，`rmmod` 因此被拒绝。两处都应当设成 `THIS_MODULE`；两处都漏了，卸载后还开着的文件会跳进已经释放的代码。
 
 ### 要实现的行为
 

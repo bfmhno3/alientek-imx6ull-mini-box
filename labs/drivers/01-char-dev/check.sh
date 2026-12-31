@@ -31,9 +31,9 @@ MEMO_IOC_CLEAR empties the buffer
 an unknown ioctl gives ENOTTY
 END
 
-sh_cmd 'exec 4</dev/memo; rmmod memo; exec 4<&-' >/dev/null
-loaded memo && result=ok || result=fail
-report "$result" "the module cannot be removed while the device is open"
+# The module is asked to go while descriptor 4 has the device open.
+sh_cmd '[ -c /dev/memo ] && exec 4</dev/memo && { rmmod memo; grep -q "^memo " /proc/modules && echo held; exec 4<&-; }' |
+    expect "the module cannot be removed while the device is open" '^held$'
 sh_cmd 'rmmod memo; insmod /modules/memo.ko size=0' |
     expect "size=0 is refused" 'invalid parameter'
 sh_cmd 'insmod /modules/memo.ko size=65537' |
