@@ -33,7 +33,7 @@ esac
 "$here/fetch-source.sh"
 stamp=$({
     echo "$version"
-    cat "${fragments[@]}" "$here/build-kernel.sh"
+    cat "${fragments[@]}" "$here/build-kernel.sh" "$here/check-config.sh"
 } | sha256sum)
 ln -sfn "${out##*/}" "$repo/src/build-linux${flavour:+-$flavour}"
 if [[ -f $out/arch/arm/boot/zImage && -f $out/.stamp && $(<"$out/.stamp") == "$stamp" ]]; then
@@ -51,20 +51,7 @@ kmake imx_v6_v7_defconfig
 kmake olddefconfig
 if [[ -n $flavour ]]; then
     kmake mod2noconfig
-    # A missing dependency makes Kconfig drop a line without a word.
-    lost=0
-    while IFS= read -r line; do
-        if [[ $line =~ ^(CONFIG_[A-Za-z0-9_]+)= ]]; then
-            grep -qxF -- "$line" "$out/.config" && continue
-        elif [[ $line =~ ^#\ (CONFIG_[A-Za-z0-9_]+)\ is\ not\ set$ ]]; then
-            grep -q "^${BASH_REMATCH[1]}=" "$out/.config" || continue
-        else
-            continue
-        fi
-        echo "error: ${BASH_REMATCH[1]} did not survive in $out/.config" >&2
-        lost=1
-    done < <(cat "${fragments[@]}")
-    ((! lost)) || exit 1
+    "$here/check-config.sh" "$out/.config" "${fragments[@]}"
 fi
 kmake "${targets[@]}"
 echo "$stamp" >"$out/.stamp"
