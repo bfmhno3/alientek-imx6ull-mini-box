@@ -20,9 +20,16 @@ build lab variant="work":
 check lab variant="work": (build lab variant)
     {{ in_shell }} {{ quote(lab / "check.sh") }} {{ quote(lab / variant / "build") }}
 
-# Test every reference solution
+# Test every reference solution. The lab on the x86 kernel needs an x86-64 host.
 check-all:
-    for script in [0-9]*/check.sh; do [[ ! -f $script ]] || just debug check "${script%/check.sh}" solution; done
+    for script in [0-9]*/check.sh; do \
+        lab=${script%/check.sh}; \
+        [[ -f $script ]] || continue; \
+        if [[ $(uname -m) != x86_64 ]] && grep -qx kcsan "$lab/kernel"; then \
+            echo "skip: $lab needs an x86-64 host"; continue; \
+        fi; \
+        just debug check "$lab" solution; \
+    done
 
 # Run a lab in QEMU with its console here; Ctrl-a c is the monitor, Ctrl-a x quits
 run lab variant="work" *args: (build lab variant)

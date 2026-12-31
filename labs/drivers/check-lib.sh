@@ -89,8 +89,8 @@ unimp_writes() {
     sed -nE "s/^$1: unimplemented device write .*offset 0x0*$offset, value (0x[0-9a-f]+)\)$/\1/p" "$tmp/log"
 }
 
-# check_sources <driver directory>: kernel coding style and sparse
-check_sources() {
+# check_style <driver directory>: kernel coding style
+check_style() {
     local dir=$1 result=ok
     local files=()
     mapfile -t files < <(find "$dir" -maxdepth 1 -name '*.[ch]' ! -name '*.mod.c' | sort)
@@ -100,6 +100,13 @@ check_sources() {
         result=fail
     fi
     report "$result" "checkpatch.pl has nothing to say"
+}
+
+# check_sources <driver directory>: kernel coding style and sparse
+check_sources() {
+    local dir=$1 result
+
+    check_style "$dir"
 
     rm -rf "$tmp/sparse"
     mkdir "$tmp/sparse"

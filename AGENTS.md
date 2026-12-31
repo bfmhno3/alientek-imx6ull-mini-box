@@ -80,7 +80,7 @@ In `labs/drivers/`:
 In `labs/debug/`:
 
 - `<lab>/parts` and the variants work as in `labs/drivers/`. `scripts/` holds shell scripts that run in the guest (a variant's file wins over the lab's), `bpf/` eBPF programs with their loaders.
-- `<lab>/kernel` names the kernel: `trace`, `sanitize` or `kcsan` (x86-64, needs an x86-64 host). A variant's `kernel` file wins, so `echo sanitize >work/kernel` switches.
+- `<lab>/kernel` names the kernel: `trace`, `sanitize` or `kcsan` (built from `08-kcsan/kcsan.config` by `build-x86.sh`, needs an x86-64 host). A variant's `kernel` file wins, so `echo sanitize >work/kernel` switches.
 - The `*-hunt-*` labs are exercises in finding a bug: the skeleton is a whole driver with a planted bug and has no `TODO(lab)`; its `analysis.md` is for the owner to fill in. Do not name the bug, its class or the faulty line unless the owner asks for the answer, and keep it out of guides, check output, comments and commit messages.
 
 Rules for assistants:
