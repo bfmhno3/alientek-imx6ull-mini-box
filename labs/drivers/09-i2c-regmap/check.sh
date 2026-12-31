@@ -57,7 +57,7 @@ sh_cmd 'echo -200000 >$h/temp1_max_hyst; cat $h/temp1_max_hyst' |
 # Nothing answers at 0x49. Create a device there by hand.
 absent=/sys/bus/i2c/devices/0-0049
 sh_cmd 'echo tmp105 0x49 >/sys/bus/i2c/devices/i2c-0/new_device; dmesg | grep 0-0049' |
-    expect "without a chip probe fails with an error" '0-0049: error -E'
+    expect "without a chip probe fails with an error" '0-0049: .*error -(E[A-Z]+|[0-9]+)'
 sh_cmd "[ -d $absent ] && [ ! -e $absent/driver ] && [ ! -e $absent/hwmon ] && echo none" |
     expect "without a chip there is no hwmon node" '^none$'
 sh_cmd 'echo 0x49 >/sys/bus/i2c/devices/i2c-0/delete_device' >/dev/null

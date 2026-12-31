@@ -114,7 +114,7 @@ just drivers check 09-i2c-regmap
 
 参考答案只在 QEMU 里验证过。
 
-接线（断电操作）：模块的 SCL 接 P4 的 43 脚（`UART4_TXD`），SDA 接 42 脚（`UART4_RXD`），GND 接 47 脚，VCC 接 48 脚（3V3）。不要接 46 脚的 5V。底板上 I2C1 已有 4.7 kΩ 上拉。模块的地址由它的 A0–A2 决定，上电后用 `i2cdetect -y 0` 确认；不是 `0x48` 就改设备树。
+接线（断电操作）：模块的 SCL 接 P4 的 43 脚（`UART4_TXD`），SDA 接 42 脚（`UART4_RXD`），GND 接 47 脚，VCC 接 48 脚（3V3）。不要接 46 脚的 5V。底板上 I2C1 已有 4.7 kΩ 上拉。模块的地址由它的地址引脚决定，上电后用 `i2cdetect -y 0` 确认；不是 `0x48` 就改设备树。
 
 按 [03-initramfs](../../linux/03-initramfs/README.md) 的方法经 TFTP 启动，`zImage` 换成 `src/build-linux-drivers/arch/arm/boot/zImage`，设备树和 `uInitrd` 用 `labs/drivers/09-i2c-regmap/work/build/` 里的。然后：
 
@@ -124,7 +124,7 @@ h=$(echo /sys/bus/i2c/devices/0-0048/hwmon/hwmon*)
 cat $h/temp1_input                 # 用手捂住芯片，数值应该上升
 ```
 
-如果用的是 LM75：它没有分辨率位，温度和门限的有效位数更少，低位的读数要对照模块上芯片的数据手册判断。两种芯片都没有 ID 寄存器，驱动无法核实型号。
+如果用的是 LM75：它没有分辨率位，温度和门限的有效位数更少，低位的读数要对照模块上芯片的数据手册判断。主线 `lm75.c` 对 `lm75` 不写配置寄存器的 bit 6:5，本实验的驱动照样把它们置 1；这两位在你那颗芯片上是不是保留位、能不能写，先查它的数据手册。两种芯片都没有 ID 寄存器，驱动无法核实型号。
 
 ## 提示
 
