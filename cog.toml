@@ -18,10 +18,10 @@ exec nix develop --command cog verify --file "$1"
 
 [git_hooks.pre-commit]
 script = """#!/bin/sh
-exec nix develop --command just fmt-check typos
+exec nix develop --command just fmt-check typos lint
 """
 
 [git_hooks.pre-push]
 script = """#!/bin/sh
-exec nix develop --command just check
+exec nix develop --command just fmt-check typos lint
 """
