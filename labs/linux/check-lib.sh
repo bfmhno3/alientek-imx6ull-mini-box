@@ -50,9 +50,10 @@ sh_cmd() {
 }
 
 # shell_ready: wait for the prompt, then turn off the echo, the prompt and the
-# kernel messages so that sh_cmd sees only what its command prints.
+# kernel messages so that sh_cmd sees only what its command prints. A kernel with
+# KASAN needs more than 30 s to boot in QEMU on a slow CI runner.
 shell_ready() {
-    wait_for '[~/] # ' "$serial" 30 || {
+    wait_for '[~/] # ' "$serial" 120 || {
         touch "$tmp/no-shell"
         return 1
     }
