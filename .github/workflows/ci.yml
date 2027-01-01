@@ -1,0 +1,40 @@
+# `just check`, split by stage so that one failure does not hide the others.
+# A new stage in the `check` recipe needs a matrix entry here.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the run of an older one moot.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: static, recipes: fmt-check typos lint }
+          - { name: baremetal, recipes: "baremetal::check-all" }
+          - { name: u-boot, recipes: "u-boot::check-all" }
+          - { name: linux, recipes: "linux::check-all" }
+          - { name: drivers, recipes: "drivers::check-all" }
+          - { name: debug, recipes: "debug::check-all" }
+    steps:
+      - uses: actions/checkout@v7
+      # The kernel trees and the Nix store do not fit beside what the image ships.
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: cachix/install-nix-action@v32
+      - run: nix develop --command just ${{ matrix.recipes }}

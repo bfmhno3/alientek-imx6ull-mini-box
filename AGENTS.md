@@ -31,6 +31,7 @@ Recipes live in `just` modules. A stage gets its own `labs/<stage>/mod.just`, re
 
 - `just`: list every recipe.
 - `just check`: all checks that need no board. Run it before finishing any change.
+- CI (`.github/workflows/ci.yml`) runs the parts of `just check` as separate jobs on every push to `main` and on pull requests. A new stage in `check` needs a matrix entry there. The git hooks run only `fmt-check`, `typos` and `lint`.
 - `just fmt`, `just lint`, `just typos`: individual steps.
 - `just refs`: download the reference documents.
 - `just vscode [profile]`: install the recommended VS Code extensions.
