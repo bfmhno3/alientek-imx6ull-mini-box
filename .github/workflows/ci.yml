@@ -1,5 +1,6 @@
 # `just check`, split by stage so that one failure does not hide the others.
-# A new stage in the `check` recipe needs a matrix entry here.
+# A new stage in the `check` recipe needs a matrix entry here, with `trees` if
+# it builds kernels that are worth keeping between runs.
 name: ci
 
 on:
@@ -28,13 +29,34 @@ jobs:
           - { name: static, recipes: fmt-check typos lint }
           - { name: baremetal, recipes: "baremetal::check-all" }
           - { name: u-boot, recipes: "u-boot::check-all" }
-          - { name: linux, recipes: "linux::check-all" }
-          - { name: drivers, recipes: "drivers::check-all" }
-          - { name: debug, recipes: "debug::check-all" }
+          - name: linux
+            recipes: "linux::check-all"
+            trees: src/build-linux-6.18.71
+          - name: drivers
+            recipes: "drivers::check-all"
+            trees: src/build-linux-6.18.71-drivers
+          - name: debug
+            recipes: "debug::check-all"
+            trees: |
+              src/build-linux-6.18.71-trace
+              src/build-linux-6.18.71-sanitize
+              src/build-linux-6.18.71-kcsan
     steps:
       - uses: actions/checkout@v7
       # The kernel trees and the Nix store do not fit beside what the image ships.
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: cachix/install-nix-action@v32
+      # Keeps what cache.nixos.org does not have, such as the patched QEMU.
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          use-flakehub: false
+          diagnostic-endpoint: ""
+      # build-kernel.sh skips a tree whose stamp matches. The stamp does not cover
+      # the toolchain, so the key has to: never drop flake.lock from it.
+      - uses: actions/cache@v6
+        if: matrix.trees
+        with:
+          path: ${{ matrix.trees }}
+          key: kernel-${{ matrix.name }}-${{ hashFiles('flake.lock', 'bsp/linux/configs/*.config', 'labs/linux/build-kernel.sh', 'labs/linux/check-config.sh', 'labs/debug/build-x86.sh', 'labs/debug/08-kcsan/kcsan.config') }}
       - run: nix develop --command just ${{ matrix.recipes }}
