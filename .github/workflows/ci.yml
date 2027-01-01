@@ -28,15 +28,18 @@ jobs:
         include:
           - { name: static, recipes: fmt-check typos lint }
           - { name: baremetal, recipes: "baremetal::check-all" }
-          - { name: u-boot, recipes: "u-boot::check-all" }
+          - { name: u-boot, recipes: "u-boot::check-all", shell: u-boot }
           - name: linux
             recipes: "linux::check-all"
+            shell: kernel
             trees: src/build-linux-6.18.71
           - name: drivers
             recipes: "drivers::check-all"
+            shell: kernel
             trees: src/build-linux-6.18.71-drivers
           - name: debug
             recipes: "debug::check-all"
+            shell: kernel
             trees: |
               src/build-linux-6.18.71-trace
               src/build-linux-6.18.71-sanitize
@@ -47,11 +50,33 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: cachix/install-nix-action@v32
-      # Keeps what cache.nixos.org does not have, such as the patched QEMU.
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      # The patched QEMU is not on cache.nixos.org and takes eight minutes to
+      # build. It goes into one cache entry with the other package that is built
+      # here: an entry per store path runs into GitHub's rate limit.
+      - uses: actions/cache/restore@v6
+        id: nix
+        if: matrix.shell
         with:
-          use-flakehub: false
-          diagnostic-endpoint: ""
+          path: ~/nix-cache
+          key: nix-${{ matrix.shell }}-${{ hashFiles('flake.nix', 'flake.lock', 'nix/*.patch') }}
+      - name: Load the packages that an earlier run built
+        if: steps.nix.outputs.cache-hit == 'true'
+        run: xargs nix copy --no-check-sigs --from "file://$HOME/nix-cache" <~/nix-cache/paths
+      - name: Build and pack the packages of the shell
+        if: matrix.shell && steps.nix.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          # shellcheck disable=SC2016 # the dev shell expands the variables
+          nix develop .#${{ matrix.shell }} --command bash -c 'echo "$PATH $USER_LIBELF_CFLAGS $USER_LIBELF_LDFLAGS"' |
+            grep -oE '/nix/store/[^/ :]+-(qemu-imx6ull|elfutils-armv7l)[^/ :]*' | sort -u >/tmp/paths
+          xargs nix copy --to "file://$HOME/nix-cache?compression=zstd" </tmp/paths
+          cp /tmp/paths ~/nix-cache/paths
+      # Saved before the checks, so that a failing one does not lose it.
+      - uses: actions/cache/save@v6
+        if: matrix.shell && steps.nix.outputs.cache-hit != 'true'
+        with:
+          path: ~/nix-cache
+          key: ${{ steps.nix.outputs.cache-primary-key }}
       # build-kernel.sh skips a tree whose stamp matches. The stamp does not cover
       # the toolchain, so the key has to: never drop flake.lock from it.
       - uses: actions/cache@v6
